@@ -111,12 +111,30 @@ const dayText = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US',
 const updatedOn = (d) => d ? 'Updated ' + (d === dayNow() ? 'today' : dayText(d)) : '';
 const initialsOf = (c) => ((c.first[0] || '') + (c.last[0] || '')).toUpperCase();
 const ticked = new Set();
+// The newest value of each thing measured, and what the wide dashboard cards show once there is something to show
+const lastOf = (list, k) => { const r = [...list].reverse().find((x) => x[k]); return r ? r[k] : ''; };
+const macrosOf = (p) => ({ kcal: p.kcal.toLocaleString('en-US'), parts: [['Protein', p.protein, 4, '#FF9F43'], ['Carbs', p.carbs, 4, '#C58BFF'], ['Fats', p.fats, 9, '#5AB8FF']].map(([name, pct, each, color]) => ({ name, pct, color, grams: Math.round(p.kcal * pct / 100 / each) })) });
+const TEST_NAMES = [['step', '3 Minute Step', ' bpm'], ['jacks', 'Jumping Jacks', ''], ['mile', '1 Mile Run', ''], ['row', '500 Meter Row', ''], ['pushups', '1 Minute Pushups', ''], ['squats', '1 Minute Squats', ''], ['squat', 'Squat', ' lb'], ['bench', 'Bench', ' lb'], ['seated', 'Seated Row', ' lb']];
+const trendOf = (v, color) => {
+  if (v.length < 2) return 'none'; const lo = Math.min(...v), hi = Math.max(...v), X = (i) => 5 + i / (v.length - 1) * 90, Y = (n) => hi === lo ? 50 : 88 - (n - lo) / (hi - lo) * 76;
+  return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">' + v.slice(1).map((n, i) => '<line x1="' + X(i) + '%" y1="' + Y(v[i]) + '%" x2="' + X(i + 1) + '%" y2="' + Y(n) + '%" stroke="' + color + '" stroke-width="2" stroke-linecap="round"/>').join('') + '<circle cx="95%" cy="' + Y(v[v.length - 1]) + '%" r="4" fill="' + color + '"/></svg>') + '")';
+};
+const cardVals = (c) => {
+  const real = (l) => l.filter((r) => Object.keys(r).length > 1), sizes = real(c.sizes), tests = real(c.tests), n = c.notes[0], p = c.food && c.plans[0], lines = n ? n.text.split('\n').map((x) => x.trim()).filter(Boolean) : [], w = lastOf(sizes, 'weight'), fat = lastOf(sizes, 'fat'), one = sizes.length ? sizes[sizes.length - 1] : null;
+  const v = { noteCard: n ? { title: n.title || lines[0], text: (n.title ? lines[0] : lines[1]) || '', on: updatedOn(n.day) } : null, foodCard: p ? { ...macrosOf(p), on: updatedOn(p.day) } : null,
+    sizeCard: c.size && one ? { main: w ? w + ' lb' : fat ? fat + '% body fat' : Object.keys(one).length - 1 + ' recorded', more: w && fat ? fat + '% body fat' : w ? 'Weight' : fat ? '' : 'Body measurements', on: updatedOn(one.day), chart: trendOf(sizes.filter((r) => r.weight).slice(-8).map((r) => +r.weight), '#C58BFF') } : null,
+    testCard: c.perf && tests.length ? { on: updatedOn(tests[tests.length - 1].day), rows: TEST_NAMES.map(([k, name, unit]) => ({ name, value: lastOf(tests, k) + unit, has: lastOf(tests, k) })).filter((t) => t.has) } : null };
+  v.noteTile = !n; v.foodTile = c.food && !p; v.sizeTile = c.size && !v.sizeCard; v.testTile = c.perf && !v.testCard;
+  // Small tiles sit in pairs. One left over takes the whole row
+  const small = [['ready', c.ready], ['goals', c.goals], ['note', v.noteTile], ['food', v.foodTile], ['size', v.sizeTile], ['test', v.testTile]].filter((x) => x[1]).map((x) => x[0]);
+  v.span = Object.fromEntries(small.map((k, i) => [k, small.length % 2 && i === small.length - 1 ? 'span 2' : 'auto'])); return v;
+};
 const tileVals = (c) => {
   const o = c.ohsa[0] || { over: [], under: [], day: '' }, w = [...c.sizes].reverse().find((x) => x.weight), last = c.tests[c.tests.length - 1], n = c.notes.length, none = (l) => l.length ? l : ['None'];
   // A milestone ticked here stays in place until the app is reopened, so a slip can be undone
   const marks = !c.goals ? [] : c.milestones.filter((m) => !m.done || ticked.has(m.id)).map((m, i) => ({ ...m, line: i ? '1px solid #38383A' : '0', dim: m.done ? 0.5 : 1, ring: m.done ? '#30D158' : '#8A8A93', fill: m.done ? '#30D158' : 'transparent', tick: m.done ? '#FFFFFF' : 'transparent',
     flip: () => { ticked.add(m.id); tellApp({ milestones: clientVals().milestones.map((x) => x.id === m.id ? { ...x, done: !x.done } : x), goalDay: dayNow() }); } }));
-  return { marks, anyMarks: marks.length > 0, noteSub: n ? n + (n > 1 ? ' notes' : ' note') : 'Add', goalText: c.goal || 'Set a goal', goalOn: updatedOn(c.goalDay) || 'Current goal', sizeSub: w ? w.weight + ' lb' : c.sizes.length ? updatedOn(c.sizes[c.sizes.length - 1].day) : 'Record', testSub: last ? updatedOn(last.day) : 'Record', squatOn: updatedOn(o.day), over: none(o.over), under: none(o.under) };
+  return { ...cardVals(c), marks, anyMarks: marks.length > 0, noteSub: n ? n + (n > 1 ? ' notes' : ' note') : 'Add', goalText: c.goal || 'Set a goal', goalOn: updatedOn(c.goalDay) || 'Current goal', sizeSub: w ? w.weight + ' lb' : c.sizes.length ? updatedOn(c.sizes[c.sizes.length - 1].day) : 'Record', foodSub: c.plans[0] ? c.plans[0].kcal.toLocaleString('en-US') + ' cal' : 'Record', testSub: last ? updatedOn(last.day) : 'Record', squatOn: updatedOn(o.day), over: none(o.over), under: none(o.under) };
 };
 const clientVals = () => { const a = edgeApp(), c = { ...CLIENT, first: '', last: '', email: '', ...a.clients[a.at] }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, tel: 'tel:' + phoneText(c.phone || '', c.country).replace(/ /g, ''), mail: 'mailto:' + encodeURIComponent(c.email).replace('%40', '@'), squat: c.ohsa.length > 0, noSquat: !c.ohsa.length, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '', ...tileVals(c) }; };
 const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };

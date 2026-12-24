@@ -17,14 +17,16 @@ fullHeight(); addEventListener('resize', fullHeight);
 // The taller page can be nudged up while typing; put it back once the keyboard is gone
 addEventListener('focusout', () => setTimeout(() => { if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) scrollTo(0, 0); }, 100));
 // The one list of clients. Kept on this phone at once, and in the person's private space on the page so it follows them to other devices
-const CLIENT = { country: 'United States', phone: '', feet: '', inches: '', birthday: '', sex: '', photo: '', goal: '', removed: false, goals: true, ready: true, food: false, size: true, perf: true, notes: [], milestones: [], activity: '', goalDay: '', sizes: [], pics: {}, tests: [], ohsa: [] };
+const CLIENT = { country: 'United States', phone: '', feet: '', inches: '', birthday: '', sex: '', photo: '', goal: '', removed: false, goals: true, ready: false, food: false, size: true, perf: true, notes: [], milestones: [], activity: '', goalDay: '', sizes: [], pics: {}, tests: [], ohsa: [], plans: [] };
 const isoDay = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const dayNow = () => isoDay(new Date());
 const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+// Readiness waits for the client side, so it is switched off once for clients saved before nutrition plans existed
+const upgrade = (c) => { if (c.id !== 'me' && !c.plans) { c.plans = []; c.ready = false; } return c; };
 const KEY = 'trainer-app-v1', sent = {}; let cloud = null, busy = false, again = false;
 window.edgeSaved = 'Saved on this device';
 window.edgeApp = { at: 0, clients: [], trainer: { id: 'me', photo: '' } };
-try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) window.edgeApp.clients = v; const t = JSON.parse(localStorage.getItem(KEY + '-me')); if (t && t.id === 'me') window.edgeApp.trainer = t; } catch (e) {}
+try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) window.edgeApp.clients = v.map(upgrade); const t = JSON.parse(localStorage.getItem(KEY + '-me')); if (t && t.id === 'me') window.edgeApp.trainer = t; } catch (e) {}
 // The trainer's own record is saved beside the clients
 const records = () => [...edgeApp().clients, edgeApp().trainer];
 const keepHere = () => { localStorage.setItem(KEY, JSON.stringify(edgeApp().clients)); localStorage.setItem(KEY + '-me', JSON.stringify(edgeApp().trainer)); };
@@ -49,7 +51,7 @@ async function pull() {
   try {
     const snap = await cloud.get(), list = records(); let changed = false;
     snap.docs.forEach((d) => {
-      const c = JSON.parse(JSON.stringify(d.data())); if (!c.id) return; const i = list.findIndex((x) => x.id === c.id);
+      const c = upgrade(JSON.parse(JSON.stringify(d.data()))); if (!c.id) return; const i = list.findIndex((x) => x.id === c.id);
       if (i < 0) list.push(c); else if ((c.ts || 0) > (list[i].ts || 0)) list[i] = c; else { if ((c.ts || 0) === (list[i].ts || 0)) sent[c.id].cloud = true; return; }
       sent[c.id] = { body: bodyOf(c), cloud: true }; changed = true;
     });
@@ -82,7 +84,6 @@ body{margin:0;color-scheme:dark}
 input::placeholder{color:#A1A1A8;opacity:1}
 a{color:#A6FF00;text-decoration:none}a:hover{color:#CDFF82}
 a:focus-visible,button:focus-visible{outline:3px solid #A6FF00;outline-offset:2px}
-.tiles>:last-child:nth-child(odd){grid-column:span 2}
 .glassy{contain:layout style}.lens,.pill{--l:0;--r:0;--g:0px;transition:background-color .2s ease-out,opacity .2s ease-out}
 .lens{background:#0E0F0D;clip-path:inset(calc(var(--o) - var(--g)) calc(var(--o) + (var(--n) - 1 - var(--r))*(100% - 2*var(--o))/var(--n) - 1.4*var(--g)) calc(var(--o) - var(--g)) calc(var(--o) + var(--l)*(100% - 2*var(--o))/var(--n) - 1.4*var(--g)) round 40px)}.lift>.glassy>.lens{background:#2B2C2B}
 .pill{left:calc(var(--o) + var(--l)*(100% - 2*var(--o))/var(--n) - 1.4*var(--g));right:calc(var(--o) + (var(--n) - 1 - var(--r))*(100% - 2*var(--o))/var(--n) - 1.4*var(--g));top:calc(var(--o) - var(--g));bottom:calc(var(--o) - var(--g));border-radius:40px;opacity:0;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,255,255,.16),inset 3px 0 4px -3px rgba(255,90,120,.6),inset -3px 0 4px -3px rgba(90,205,255,.7),0 3px 10px rgba(0,0,0,.3)}
@@ -163,6 +164,7 @@ button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,
 <sc-if value="{{upMeasurements}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Measurements" style="position: absolute; inset: 0"><dc-import name="Measurements" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{upPerformance}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Performance" style="position: absolute; inset: 0"><dc-import name="Performance" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{upSquat}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Squat" style="position: absolute; inset: 0"><dc-import name="Squat" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{upNutrition}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Nutrition" style="position: absolute; inset: 0"><dc-import name="Nutrition" hint-size="390px,844px"></dc-import></div></sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
@@ -236,12 +238,30 @@ const dayText = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US',
 const updatedOn = (d) => d ? 'Updated ' + (d === dayNow() ? 'today' : dayText(d)) : '';
 const initialsOf = (c) => ((c.first[0] || '') + (c.last[0] || '')).toUpperCase();
 const ticked = new Set();
+// The newest value of each thing measured, and what the wide dashboard cards show once there is something to show
+const lastOf = (list, k) => { const r = [...list].reverse().find((x) => x[k]); return r ? r[k] : ''; };
+const macrosOf = (p) => ({ kcal: p.kcal.toLocaleString('en-US'), parts: [['Protein', p.protein, 4, '#FF9F43'], ['Carbs', p.carbs, 4, '#C58BFF'], ['Fats', p.fats, 9, '#5AB8FF']].map(([name, pct, each, color]) => ({ name, pct, color, grams: Math.round(p.kcal * pct / 100 / each) })) });
+const TEST_NAMES = [['step', '3 Minute Step', ' bpm'], ['jacks', 'Jumping Jacks', ''], ['mile', '1 Mile Run', ''], ['row', '500 Meter Row', ''], ['pushups', '1 Minute Pushups', ''], ['squats', '1 Minute Squats', ''], ['squat', 'Squat', ' lb'], ['bench', 'Bench', ' lb'], ['seated', 'Seated Row', ' lb']];
+const trendOf = (v, color) => {
+  if (v.length < 2) return 'none'; const lo = Math.min(...v), hi = Math.max(...v), X = (i) => 5 + i / (v.length - 1) * 90, Y = (n) => hi === lo ? 50 : 88 - (n - lo) / (hi - lo) * 76;
+  return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">' + v.slice(1).map((n, i) => '<line x1="' + X(i) + '%" y1="' + Y(v[i]) + '%" x2="' + X(i + 1) + '%" y2="' + Y(n) + '%" stroke="' + color + '" stroke-width="2" stroke-linecap="round"/>').join('') + '<circle cx="95%" cy="' + Y(v[v.length - 1]) + '%" r="4" fill="' + color + '"/></svg>') + '")';
+};
+const cardVals = (c) => {
+  const real = (l) => l.filter((r) => Object.keys(r).length > 1), sizes = real(c.sizes), tests = real(c.tests), n = c.notes[0], p = c.food && c.plans[0], lines = n ? n.text.split('\n').map((x) => x.trim()).filter(Boolean) : [], w = lastOf(sizes, 'weight'), fat = lastOf(sizes, 'fat'), one = sizes.length ? sizes[sizes.length - 1] : null;
+  const v = { noteCard: n ? { title: n.title || lines[0], text: (n.title ? lines[0] : lines[1]) || '', on: updatedOn(n.day) } : null, foodCard: p ? { ...macrosOf(p), on: updatedOn(p.day) } : null,
+    sizeCard: c.size && one ? { main: w ? w + ' lb' : fat ? fat + '% body fat' : Object.keys(one).length - 1 + ' recorded', more: w && fat ? fat + '% body fat' : w ? 'Weight' : fat ? '' : 'Body measurements', on: updatedOn(one.day), chart: trendOf(sizes.filter((r) => r.weight).slice(-8).map((r) => +r.weight), '#C58BFF') } : null,
+    testCard: c.perf && tests.length ? { on: updatedOn(tests[tests.length - 1].day), rows: TEST_NAMES.map(([k, name, unit]) => ({ name, value: lastOf(tests, k) + unit, has: lastOf(tests, k) })).filter((t) => t.has) } : null };
+  v.noteTile = !n; v.foodTile = c.food && !p; v.sizeTile = c.size && !v.sizeCard; v.testTile = c.perf && !v.testCard;
+  // Small tiles sit in pairs. One left over takes the whole row
+  const small = [['ready', c.ready], ['goals', c.goals], ['note', v.noteTile], ['food', v.foodTile], ['size', v.sizeTile], ['test', v.testTile]].filter((x) => x[1]).map((x) => x[0]);
+  v.span = Object.fromEntries(small.map((k, i) => [k, small.length % 2 && i === small.length - 1 ? 'span 2' : 'auto'])); return v;
+};
 const tileVals = (c) => {
   const o = c.ohsa[0] || { over: [], under: [], day: '' }, w = [...c.sizes].reverse().find((x) => x.weight), last = c.tests[c.tests.length - 1], n = c.notes.length, none = (l) => l.length ? l : ['None'];
   // A milestone ticked here stays in place until the app is reopened, so a slip can be undone
   const marks = !c.goals ? [] : c.milestones.filter((m) => !m.done || ticked.has(m.id)).map((m, i) => ({ ...m, line: i ? '1px solid #38383A' : '0', dim: m.done ? 0.5 : 1, ring: m.done ? '#30D158' : '#8A8A93', fill: m.done ? '#30D158' : 'transparent', tick: m.done ? '#FFFFFF' : 'transparent',
     flip: () => { ticked.add(m.id); tellApp({ milestones: clientVals().milestones.map((x) => x.id === m.id ? { ...x, done: !x.done } : x), goalDay: dayNow() }); } }));
-  return { marks, anyMarks: marks.length > 0, noteSub: n ? n + (n > 1 ? ' notes' : ' note') : 'Add', goalText: c.goal || 'Set a goal', goalOn: updatedOn(c.goalDay) || 'Current goal', sizeSub: w ? w.weight + ' lb' : c.sizes.length ? updatedOn(c.sizes[c.sizes.length - 1].day) : 'Record', testSub: last ? updatedOn(last.day) : 'Record', squatOn: updatedOn(o.day), over: none(o.over), under: none(o.under) };
+  return { ...cardVals(c), marks, anyMarks: marks.length > 0, noteSub: n ? n + (n > 1 ? ' notes' : ' note') : 'Add', goalText: c.goal || 'Set a goal', goalOn: updatedOn(c.goalDay) || 'Current goal', sizeSub: w ? w.weight + ' lb' : c.sizes.length ? updatedOn(c.sizes[c.sizes.length - 1].day) : 'Record', foodSub: c.plans[0] ? c.plans[0].kcal.toLocaleString('en-US') + ' cal' : 'Record', testSub: last ? updatedOn(last.day) : 'Record', squatOn: updatedOn(o.day), over: none(o.over), under: none(o.under) };
 };
 const clientVals = () => { const a = edgeApp(), c = { ...CLIENT, first: '', last: '', email: '', ...a.clients[a.at] }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, tel: 'tel:' + phoneText(c.phone || '', c.country).replace(/ /g, ''), mail: 'mailto:' + encodeURIComponent(c.email).replace('%40', '@'), squat: c.ohsa.length > 0, noSquat: !c.ohsa.length, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '', ...tileVals(c) }; };
 const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
@@ -300,7 +320,7 @@ leave(e, go) {
 state = { gone: null, warm: false, main: 0, seg: 'Clients', q: '', filter: 'All', menu: false };
 shell() {
   const s = this.state, v = { yes: true };
-  ['Scheduled','Activity','Supersets','DashSettings','Calculators','EditProfile','AddClient','Exercises','Workouts','Programs','Notes','Goals','Measurements','Performance','Squat'].forEach((n) => { v['up' + n] = s.warm && s.gone !== n; });
+  ['Scheduled','Activity','Supersets','DashSettings','Calculators','EditProfile','AddClient','Exercises','Workouts','Programs','Notes','Goals','Measurements','Performance','Squat','Nutrition'].forEach((n) => { v['up' + n] = s.warm && s.gone !== n; });
   return { ...v, sDown: (e) => this.sDown(e), sMove: (e) => this.sMove(e), sUp: (e) => this.sUp(e),
     sGuard: (e) => { if (this.back0 && e.detail) { e.stopPropagation(); e.preventDefault(); } this.back0 = false; },
     sLink: (e) => { const a = e.target.closest('a[href$=".dc.html"]'); if (a) { e.preventDefault(); this.route(e.currentTarget, a.getAttribute('href').replace('.dc.html', '')); } } };
