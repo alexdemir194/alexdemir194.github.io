@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Performance</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#000000;color-scheme:dark}
+input::placeholder,textarea::placeholder{color:#A1A1A8;opacity:1}
+a{color:#A6FF00;text-decoration:none}a:hover{color:#CDFF82}
+a:focus-visible,button:focus-visible{outline:3px solid #A6FF00;outline-offset:2px}
+.glassy{contain:layout style}.lens,.pill{--l:0;--r:0;--g:0px;transition:background-color .2s ease-out,opacity .2s ease-out}
+.lens{background:#0E0F0D;clip-path:inset(calc(var(--o) - var(--g)) calc(var(--o) + (var(--n) - 1 - var(--r))*(100% - 2*var(--o))/var(--n) - 1.4*var(--g)) calc(var(--o) - var(--g)) calc(var(--o) + var(--l)*(100% - 2*var(--o))/var(--n) - 1.4*var(--g)) round 40px)}.lift>.glassy>.lens{background:#2B2C2B}
+.pill{left:calc(var(--o) + var(--l)*(100% - 2*var(--o))/var(--n) - 1.4*var(--g));right:calc(var(--o) + (var(--n) - 1 - var(--r))*(100% - 2*var(--o))/var(--n) - 1.4*var(--g));top:calc(var(--o) - var(--g));bottom:calc(var(--o) - var(--g));border-radius:40px;opacity:0;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,255,255,.16),inset 3px 0 4px -3px rgba(255,90,120,.6),inset -3px 0 4px -3px rgba(90,205,255,.7),0 3px 10px rgba(0,0,0,.3)}
+.lift>.glassy>.pill{opacity:1}.lens>span{transition:transform .2s ease-out}.lift>.glassy>.lens>span{transform:scale(1.09)}
+.bar{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.14),0 4px 16px rgba(0,0,0,.35) !important}.bar{transition:transform .22s ease-out}.bar.lift{transform:scale(1.018)}.bar>button:active{opacity:1}
+[data-tab="1"]>.bar>.glassy>*,[data-main="1"]>.bar>.glassy>*{--l:1;--r:1}[data-tab="2"]>.bar>.glassy>*,[data-main="2"]>.bar>.glassy>*{--l:2;--r:2}[data-main="3"]>.bar>.glassy>*{--l:3;--r:3}
+[data-main="0"]>.spot,[data-main]:not([data-main="0"])>.tabs{display:none !important}
+[data-tab="1"]>.pager{transform:translateX(-100%)}[data-tab="2"]>.pager{transform:translateX(-200%)}
+.pager{will-change:transform;transition:transform .24s cubic-bezier(.25,.8,.3,1)}
+.tabs,.pane,[style*="overflow-y: auto"]{touch-action:pan-y}.bar{touch-action:none;-webkit-user-select:none;user-select:none}[style*="overflow-x: auto"]{touch-action:pan-x pan-y}.tabs a{-webkit-user-drag:none}
+.pane.under{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
+.tabs.drag{-webkit-user-select:none;user-select:none}.tabs.drag>.pager{transition:none}
+.blur{-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+.glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.09),0 4px 16px rgba(0,0,0,.35) !important}
+.tint{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(50,85,0,.3),0 3px 14px rgba(186,255,79,.14) !important}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:#2C2C2E !important}}
+button,a{transition:transform .18s ease-out,opacity .18s ease-out,background-color .25s ease-out,color .25s ease-out;-webkit-tap-highlight-color:transparent}
+button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,button){transform:scale(.94);opacity:.85}
+.track{transition:background-color .25s ease-out}.knob{transition:transform .25s cubic-bezier(.3,1.3,.6,1)}
+.enter,.push{animation:push .38s cubic-bezier(.32,.72,0,1)}.rise,.dim>section{animation:rise .38s cubic-bezier(.32,.72,0,1)}.dim{animation:fade .25s ease-out}
+.push.out{animation:pushout .24s ease-in forwards}.rise.out,.dim.out>section{animation:riseout .24s ease-in forwards}.dim.out{animation:fadeout .24s ease-in forwards}
+@keyframes alert{from{opacity:0;transform:scale(1.12)}}.alert{animation:alert .24s cubic-bezier(.2,.8,.3,1);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1),0 16px 48px rgba(0,0,0,.5)}
+@keyframes push{from{transform:translateX(100%)}}@keyframes pushout{to{transform:translateX(100%)}}
+@keyframes rise{from{transform:translateY(100%)}}@keyframes riseout{to{transform:translateY(100%)}}
+[aria-label="Show clients"]{animation:pop .18s cubic-bezier(.3,.8,.3,1);transform-origin:90% 0}@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@keyframes fade{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+[style*="overflow-y: auto"]{position:relative;overscroll-behavior:none}[style*="overflow-y: auto"]::-webkit-scrollbar{display:none}
+.ios [style*="overflow-y: auto"]{overscroll-behavior:contain}.ios [style*="overflow-y: auto"]::before{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none}
+.thumb{position:absolute;right:3px;top:0;width:3px;border-radius:2px;background:rgba(255,255,255,.5);opacity:0;transition:opacity .3s ease-out;pointer-events:none}.thumb.show{opacity:1;transition-duration:.1s}
+</style>
+</helmet>
+<div class="enter" style="position: relative; width: 100%; height: var(--h); overflow: hidden; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 22px">
+<div class="tabs" data-tab="{{tab}}" data-n="2" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" onClickCapture="{{tapGuard}}" onScrollCapture="{{scrolled}}" style="height: var(--h); box-sizing: border-box; padding: var(--top) 16px 0; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; flex-shrink: 0"><a href="Dashboard.dc.html" aria-label="Back" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 6px rgba(0,0,0,0.08)"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg></a><h1 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600; white-space: nowrap">Performance</h1><button onClick="{{openHelp}}" aria-label="About the Tests" class="glass" style="border: 0; font: inherit; cursor: pointer; justify-self: end; padding: 0; width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.500M12 7.600v.1"></path></svg></button></div>
+<div style="height: 14px; flex-shrink: 0"></div><div role="group" aria-label="Section" class="glass bar" style="--n: 2; --o: 12px; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px; border-radius: 22px; background: rgba(255,255,255,0.1); flex-shrink: 0"><button onClick="{{tab0}}" aria-pressed="{{cur0}}" style="border: 0; padding: 0; font: inherit; cursor: pointer; color: #FFFFFF; background: transparent; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Current</button><button onClick="{{tab1}}" aria-pressed="{{cur1}}" style="border: 0; padding: 0; font: inherit; cursor: pointer; color: #FFFFFF; background: transparent; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">History</button><div class="glassy" aria-hidden="true" style="position: absolute; inset: -10px; pointer-events: none"><div class="lens" style="position: absolute; inset: 0; box-sizing: border-box; padding: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); color: #A6FF00"><span style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Current</span><span style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">History</span></div><div class="pill" style="position: absolute"></div></div></div>
+
+<div class="pager" style="flex: 1; min-height: 0; margin: -0px -16px 0; display: flex">
+<div class="pane" style="flex: 0 0 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><section style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0"><h2 style="margin: 0; padding-left: 4px; font-size: 22px; line-height: 28px; font-weight: 700">{{g.name}}</h2><div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; overflow: hidden; flex-shrink: 0"><sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3"><button onClick="{{add}}" aria-label="{{r.label}}" style="border: 0; font: inherit; cursor: pointer; width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; background: transparent; color: #FFFFFF; border-top: {{r.line}}"><span>{{r.name}}</span><span style="color: {{r.fg}}; font-variant-numeric: tabular-nums">{{r.value}}<span style="color: #A1A1A8"> {{r.unit}}</span></span></button></sc-for></div></section></sc-for>
+<div style="text-align: center; font-size: 15px; line-height: 20px; color: #A1A1A8">{{updated}}</div>
+</div>
+<div class="pane" style="flex: 0 0 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 16px">
+<div role="group" aria-label="Period" class="glass" style="display: flex; padding: 2px; border-radius: 22px; background: rgba(255,255,255,0.1); flex-shrink: 0"><sc-for list="{{spans}}" as="x" hint-placeholder-count="3"><button onClick="{{x.pick}}" aria-pressed="{{x.on}}" style="border: 0; font: inherit; cursor: pointer; flex: 1; min-width: 0; padding: 0 4px; height: 44px; border-radius: 20px; font-size: 15px; font-weight: 600; white-space: nowrap; color: #FFFFFF; background: {{x.bg}}">{{x.name}}</button></sc-for></div>
+<div role="group" aria-label="Type" class="glass" style="display: flex; padding: 2px; border-radius: 22px; background: rgba(255,255,255,0.1); flex-shrink: 0"><sc-for list="{{kinds}}" as="x" hint-placeholder-count="3"><button onClick="{{x.pick}}" aria-pressed="{{x.on}}" style="border: 0; font: inherit; cursor: pointer; flex: 1; min-width: 0; padding: 0 4px; height: 44px; border-radius: 20px; font-size: 15px; font-weight: 600; white-space: nowrap; color: #FFFFFF; background: {{x.bg}}">{{x.name}}</button></sc-for></div>
+<div role="group" aria-label="Test" class="glass" style="display: flex; padding: 2px; border-radius: 22px; background: rgba(255,255,255,0.1); flex-shrink: 0"><sc-for list="{{which}}" as="x" hint-placeholder-count="3"><button onClick="{{x.pick}}" aria-pressed="{{x.on}}" style="border: 0; font: inherit; cursor: pointer; flex: 1; min-width: 0; padding: 0 4px; height: 44px; border-radius: 20px; font-size: 15px; font-weight: 600; white-space: nowrap; color: #FFFFFF; background: {{x.bg}}">{{x.name}}</button></sc-for></div>
+<div style="display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; margin: -6px 0"><button onClick="{{prev}}" aria-label="{{prevLabel}}" disabled="{{first}}" style="border: 0; font: inherit; cursor: pointer; padding: 0; width: 44px; height: 44px; background: transparent; color: {{firstFg}}; display: flex; align-items: center; justify-content: center"><svg width="9" height="16" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1L1 7l6 6"></path></svg></button><span aria-live="polite" style="font-weight: 600">{{range}}</span><button onClick="{{next}}" aria-label="{{nextLabel}}" disabled="{{last}}" style="border: 0; font: inherit; cursor: pointer; padding: 0; width: 44px; height: 44px; background: transparent; color: {{lastFg}}; display: flex; align-items: center; justify-content: center"><svg width="9" height="16" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg></button></div>
+<section aria-label="{{chartLabel}}" style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; padding: 14px 16px 14px; flex-shrink: 0"><div aria-live="polite"><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">{{readName}}</div><div style="font-family: ui-rounded, 'SF Pro Rounded', -apple-system, 'Segoe UI', sans-serif; font-size: 28px; line-height: 34px; font-weight: 600">{{readValue}}<span style="font-size: 17px; color: #A1A1A8"> {{readUnit}}</span></div><div style="font-size: 15px; line-height: 20px; color: #A1A1A8; min-height: 20px">{{readDay}}</div></div>
+<div style="position: relative; height: 200px; margin-top: 12px; display: flex"><div onPointerDown="{{touch}}" onPointerMove="{{drag}}" style="flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: pointer"><div role="img" aria-label="{{chartText}}" style="height: 200px; touch-action: pan-y; background-size: 100% 100%; background-image: {{chart}}"></div></div><div aria-hidden="true" style="position: relative; width: 46px; flex-shrink: 0"><sc-for list="{{ticks}}" as="t" hint-placeholder-count="3"><span style="position: absolute; right: 0; top: {{t.y}}; margin-top: -8px; font-size: 13px; line-height: 16px; font-variant-numeric: tabular-nums; color: #A1A1A8">{{t.text}}</span></sc-for></div>
+<sc-if value="{{bare}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0 46px 0 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px; font-size: 15px; line-height: 20px; color: #A1A1A8">{{bareText}}</div></sc-if></div>
+<div aria-hidden="true" style="position: relative; height: 18px; margin: 6px 46px 0 0"><sc-for list="{{marks}}" as="x" hint-placeholder-count="7"><span style="position: absolute; left: {{x.x}}; width: 40px; margin-left: -20px; text-align: center; font-size: 13px; line-height: 18px; color: #A1A1A8">{{x.text}}</span></sc-for></div></section>
+<sc-if value="{{some}}" hint-placeholder-val="{{false}}"><h2 style="margin: 0; padding-left: 4px; font-size: 22px; line-height: 28px; font-weight: 700">{{listName}}</h2><div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; overflow: hidden; flex-shrink: 0; margin-top: -4px"><sc-for list="{{rows}}" as="r" hint-placeholder-count="2"><div style="min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: {{r.line}}"><span>{{r.name}}</span><span style="color: #A1A1A8; font-variant-numeric: tabular-nums">{{r.value}}</span></div></sc-for></div></sc-if>
+</div>
+</div>
+<button onClick="{{add}}" aria-label="Record assessment" class="tint" style="position: absolute; right: 20px; bottom: 36px; width: 60px; height: 60px; box-sizing: border-box; padding: 0; border: 0; border-radius: 30px; cursor: pointer; background: #A6FF00; color: #101A00; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+<sc-if value="{{help}}" hint-placeholder-val="{{false}}"><div class="dim" style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end"><section aria-label="About the Tests" class="glass blur" style="width: 100%; box-sizing: border-box; background: rgba(30,30,32,0.8); border-radius: 34px 34px 44px 44px; padding: 24px 16px 36px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; text-align: center; font-size: 22px; line-height: 28px; font-weight: 700">About the Tests</h2><div style="max-height: 480px; overflow-y: auto; scrollbar-width: none; padding: 8px 8px 12px; display: flex; flex-direction: column; gap: 14px"><div><h3 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">3 Minute Step</h3><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">Step up and down on a 12-inch box for three minutes at a steady pace, sit down, then count heartbeats for the next full minute. A lower number means faster recovery.</div></div><div><h3 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">1 Minute Jumping Jacks</h3><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">Count every full jumping jack finished in one minute.</div></div><div><h3 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">1 Mile Run</h3><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">Time one mile on flat ground or a treadmill, as fast as the client can go safely.</div></div><div><h3 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">500 Meter Row</h3><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">Time 500 meters on a rowing machine. Use the same resistance each time.</div></div><div><h3 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">1 Minute Pushups</h3><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">Count pushups done with good form in one minute. Note if they were done from the knees, and test the same way next time.</div></div><div><h3 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">1 Minute Squats</h3><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">Count bodyweight squats to a comfortable depth in one minute.</div></div><div><h3 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">Squat, Bench and Seated Row</h3><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">Record the heaviest weight lifted with good form, after a warm-up and with a spotter. Use the same number of reps each time.</div></div><div><h3 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">Safety</h3><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">Stop any test if the client feels pain, dizziness or trouble breathing.</div></div></div><button onClick="{{shut}}" style="border: 0; font: inherit; cursor: pointer; height: 52px; border-radius: 26px; background: #2C2C2E; font-weight: 600; flex-shrink: 0; color: #FFFFFF">Done</button></section></div></sc-if>
+<sc-if value="{{form}}" hint-placeholder-val="{{false}}"><section aria-label="Record assessment" class="rise" style="position: absolute; inset: 0; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; z-index: 2; box-sizing: border-box; padding: var(--top) 16px 0; display: flex; flex-direction: column"><div style="display: grid; grid-template-columns: 86px 1fr 86px; align-items: center; flex-shrink: 0"><button onClick="{{cancel}}" class="glass" style="border: 0; font: inherit; cursor: pointer; height: 44px; border-radius: 22px; font-weight: 600; background: rgba(255,255,255,0.1); color: #FFFFFF">Cancel</button><h2 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600; white-space: nowrap">Record Assessment</h2><sc-if value="{{ok}}" hint-placeholder-val="{{true}}"><button onClick="{{save}}" class="tint" style="border: 0; font: inherit; cursor: pointer; height: 44px; border-radius: 22px; font-weight: 600; background: #A6FF00; color: #101A00">Save</button></sc-if><sc-if value="{{bad}}" hint-placeholder-val="{{false}}"><button disabled class="glass" style="border: 0; font: inherit; cursor: pointer; height: 44px; border-radius: 22px; font-weight: 600; background: rgba(255,255,255,0.1); color: #A1A1A8; cursor: default">Save</button></sc-if></div>
+<div style="flex: 1; min-height: 0; margin: 0 -16px; overflow-y: auto; scrollbar-width: none; padding: 16px 16px 340px; display: flex; flex-direction: column; gap: 16px"><div style="text-align: center; font-size: 15px; line-height: 20px; color: #A1A1A8">{{formDay}}</div><sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><section style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0"><h3 style="margin: 0; padding-left: 4px; font-size: 22px; line-height: 28px; font-weight: 700">{{g.name}}</h3><div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; overflow: hidden; flex-shrink: 0"><sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3"><label style="min-height: 52px; padding: 0 16px; display: flex; align-items: center; border-top: {{r.line}}"><span style="flex-shrink: 0">{{r.name}}</span><input value="{{r.draft}}" onInput="{{r.type}}" onChange="{{r.type}}" aria-label="{{r.field}}" inputmode="{{r.keys}}" placeholder="{{r.hint}}" autocomplete="off" style="flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: transparent; outline: none; font: inherit; color: #FFFFFF; text-align: right"><span aria-hidden="true" style="color: #A1A1A8">{{r.after}}</span></label></sc-for></div></section></sc-for></div></section></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const DAY = 86400000, utc = (d) => Date.parse(d + 'T00:00:00Z'), iso = (t) => new Date(t).toISOString().slice(0, 10);
+// One record a day, oldest first; an emptied field leaves today's record, and a record with nothing left goes
+const keepDay = (list, edits) => {
+  const day = dayNow(), rec = { ...(list.find((r) => r.day === day) || { day }) };
+  Object.keys(edits).forEach((k) => { if (edits[k]) rec[k] = edits[k]; else delete rec[k]; });
+  const rest = list.filter((r) => r.day !== day); return (Object.keys(rec).length > 1 ? [...rest, rec] : rest).sort((a, b) => a.day < b.day ? -1 : 1);
+};
+const newest = (list, k) => { for (let i = list.length - 1; i >= 0; i--) if (list[i][k]) return list[i][k]; return ''; };
+const oneDot = (v) => { const [a, ...b] = v.replace(/,/g, '.').replace(/[^0-9.]/g, '').split('.'); return b.length ? a.slice(0, 3) + '.' + b.join('').slice(0, 1) : a.slice(0, 3); };
+const plain = (v) => +v ? String(+v) : '';
+const clock = (n) => Math.floor(n / 60) + ':' + String(Math.round(n) % 60).padStart(2, '0');
+// Everything the History page shows. points: [{ day, n }], text: how a value is written
+const chartVals = (self, points, m) => {
+  const s = self.state, span = s.span, at = new Date(utc(s.at || dayNow())), y = at.getUTCFullYear(), mo = at.getUTCMonth(), sun = +at - at.getUTCDay() * DAY;
+  const from = span === 0 ? sun : span === 1 ? Date.UTC(y, mo, 1) : Date.UTC(y, 0, 1), to = span === 0 ? sun + 6 * DAY : span === 1 ? Date.UTC(y, mo + 1, 0) : Date.UTC(y, 11, 31), now = utc(dayNow());
+  const slots = span === 0 ? 7 : span === 1 ? Math.round((to - from) / DAY) + 1 : 12, inside = points.filter((p) => utc(p.day) >= from && utc(p.day) <= to), mean = (l) => l.reduce((t, p) => t + p.n, 0) / l.length;
+  // A year has one dot a month: the average of that month
+  const dots = span < 2 ? inside.map((p) => ({ n: p.n, i: Math.round((utc(p.day) - from) / DAY), name: dayText(p.day) }))
+    : Array.from({ length: 12 }, (_, i) => ({ i, l: inside.filter((p) => +p.day.slice(5, 7) === i + 1) })).filter((g) => g.l.length).map(({ i, l }) => ({ i, n: mean(l), name: dayText(l[0].day, { month: 'long', year: 'numeric' }) }));
+  const ns = dots.map((d) => d.n), min = Math.min(...ns), max = Math.max(...ns), want = Math.max(max - min, m.time ? 30 : m.fine ? 1.5 : 4) / 3;
+  const step = (m.time ? [5, 10, 15, 30, 60, 120, 300, 600] : [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 500]).find((x) => x >= want) || 1000;
+  let lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step; if (hi - lo < 2 * step) { hi += step; if (hi - lo < 2 * step) lo = Math.max(0, lo - step); }
+  const X = (d) => (d.i + 0.5) / slots * 100, Y = (v) => 94 - (v - lo) / (hi - lo) * 88, ticks = dots.length ? Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + i * step) : [], sel = dots.find((d) => d.i === s.sel);
+  const line = (x1, y1, x2, y2, c, w) => '<line x1="' + x1 + '%" y1="' + y1 + '%" x2="' + x2 + '%" y2="' + y2 + '%" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+  // Percent coordinates in a plain picture, so the chart fits any width and dots stay round
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">' + (dots.length ? ticks.map((t) => line(0, Y(t), 100, Y(t), '#3A3A3C', 1)).join('') : Array.from({ length: slots === 7 ? 7 : 4 }, (_, i, k = slots === 7 ? 7 : 4) => line((i + 0.5) / k * 100, 6, (i + 0.5) / k * 100, 94, '#2C2C2E', 1)).join(''))
+    + (sel ? line(X(sel), 2, X(sel), 98, '#8A8A93', 1) : '') + dots.slice(1).map((d, i) => line(X(dots[i]), Y(dots[i].n), X(d), Y(d.n), m.color, 2)).join('')
+    + dots.map((d) => '<circle cx="' + X(d) + '%" cy="' + Y(d.n) + '%" r="' + (d === sel ? 7 : 5) + '" fill="' + m.color + '" stroke="#1C1C1E" stroke-width="2"/>').join('') + '</svg>';
+  const go = (k) => () => self.setState({ sel: null, at: iso(span === 0 ? +at + 7 * k * DAY : span === 1 ? Date.UTC(y, mo + k, 1) : Date.UTC(y + k, 0, 1)) }), word = ['week', 'month', 'year'][span], O = (o) => (t) => dayText(iso(t), o), md = O({ month: 'short', day: 'numeric' });
+  const near = (e) => { const b = e.currentTarget.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 100; return dots.length ? dots.reduce((a, d) => Math.abs(X(d) - x) < Math.abs(X(a) - x) ? d : a) : null; };
+  const all = dots.length ? m.text(mean(inside)) : 'No Data', unit = dots.length ? m.unit : '', range = span === 0 ? md(from) + ' – ' + (md(from).split(' ')[0] === md(to).split(' ')[0] ? md(to).split(' ')[1] : md(to)) + ', ' + O({ year: 'numeric' })(to) : O(span === 1 ? { month: 'long', year: 'numeric' } : { year: 'numeric' })(from);
+  const pill = (names, on, put) => names.map((name, i) => ({ name, on: i === on, bg: i === on ? 'rgba(255,255,255,0.26)' : 'transparent', pick: () => self.setState({ sel: null, ...put(i) }) }));
+  return { spans: pill(['Week', 'Month', 'Year'], span, (i) => ({ span: i })), pill, range, prev: go(-1), next: go(1), first: false, firstFg: '#A1A1A8', last: to >= now, lastFg: to >= now ? '#48484A' : '#A1A1A8', prevLabel: 'Previous ' + word, nextLabel: 'Next ' + word,
+    readName: sel ? m.name : dots.length > 1 ? 'Average' : m.name, readValue: sel ? m.text(sel.n) : all, readUnit: unit, readDay: sel ? sel.name : dots.length === 1 ? dots[0].name : dots.length ? range : '',
+    chartLabel: m.name + ' chart', chartText: m.name + ', ' + range + ', ' + (dots.length ? dots.length + (dots.length > 1 ? ' points, from ' + m.text(min) + ' to ' + m.text(max) : ' point, ' + m.text(min)) + ' ' + m.unit + '. Listed below.' : 'no data'),
+    chart: 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")', ticks: ticks.map((t) => ({ y: Y(t) + '%', text: m.time ? clock(t) : String(+t.toFixed(1)) })),
+    marks: (span === 0 ? ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((text, i) => ({ text, i })) : span === 1 ? [0, 7, 14, 21, 28].filter((i) => i < slots).map((i) => ({ text: String(i + 1), i })) : [...'JFMAMJJASOND'].map((text, i) => ({ text, i }))).map((d) => ({ text: d.text, x: X(d) + '%' })),
+    bare: !dots.length, bareText: m.none || 'Nothing recorded this ' + word + '.', some: !!dots.length, listName: span === 2 ? 'Monthly Averages' : 'Entries',
+    rows: dots.slice().reverse().map((d, i) => ({ name: d.name, value: m.text(d.n) + (m.unit ? ' ' + m.unit : ''), line: i ? '1px solid #38383A' : '0' })),
+    touch: (e) => { const d = near(e); if (!d) return; e.currentTarget.setPointerCapture(e.pointerId); self.setState({ sel: d.i }); },
+    drag: (e) => { const d = near(e); if (d && e.buttons && d.i !== s.sel) self.setState({ sel: d.i }); } };
+};
+// key, name, short name, unit, kind, empty look
+const TESTS = [['Cardio', [['step', '3 Minute Step', 'Step', 'bpm', 'whole', '000'], ['jacks', '1 Minute Jumping Jacks', 'Jacks', '', 'whole', '00'], ['mile', '1 Mile Run', 'Mile', '', 'time', '00:00'], ['row', '500 Meter Row', 'Row', '', 'time', '00:00']]],
+  ['Endurance', [['pushups', '1 Minute Pushups', 'Pushups', '', 'whole', '0'], ['squats', '1 Minute Squats', 'Squats', '', 'whole', '0']]],
+  ['Strength', [['squat', 'Squat', 'Squat', 'lb', 'num', '0'], ['bench', 'Bench', 'Bench', 'lb', 'num', '0'], ['seated', 'Seated Row', 'Seated Row', 'lb', 'num', '0']]]];
+const KIND = Object.fromEntries(TESTS.flatMap(([, l]) => l.map((t) => [t[0], t[4]])));
+const seconds = (v) => { const p = v.split(':'); return p.length > 1 ? 60 * p[0] + +p[1] : +v; };
+// 830 reads 8:30 while typing; saving turns 45 into 0:45 and 8:75 into 9:15
+const typeTest = (k, v) => { if (KIND[k] === 'num') return oneDot(v); if (KIND[k] === 'whole') return digits(v).slice(0, 3); const d = digits(v).replace(/^0+(?=...)/, '').slice(0, 4); return d.length > 2 ? d.slice(0, -2) + ':' + d.slice(-2) : d; };
+const endTest = (k, v) => KIND[k] !== 'time' ? plain(v) : seconds(v) ? clock(seconds(v)) : '';
+const edgeScroll = () => {
+  if (window.edgeBar) return;
+  const ios = CSS.supports('-webkit-touch-callout', 'none'), AREA = '[style*="overflow-y: auto"]', bars = new WeakMap(); let live = null;
+  document.documentElement.classList.toggle('ios', ios);
+  const hide = () => { if (live) { clearTimeout(live.timer); live.classList.remove('show'); live = null; } };
+  // The bar lives beside the page, not in it, so it stays put while the page moves
+  const show = (el, over) => {
+    const max = el.scrollHeight - el.clientHeight; if (max < 2) return;
+    const host = el.closest('.push,.rise,.base,.app,.layer'); if (!host) return;
+    let bar = bars.get(el);
+    if (!bar || bar.parentNode !== host) { bar = document.createElement('div'); bar.className = 'thumb'; bar.setAttribute('aria-hidden', 'true'); host.appendChild(bar); bars.set(el, bar); }
+    const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), k = b.width / host.offsetWidth || 1, st = el.scrollTop;
+    const o = over || (st < 0 ? st : st > max ? st - max : 0), pad = parseFloat(getComputedStyle(el).paddingBottom), head = el.classList.contains('pane') ? 18 : 4;
+    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.max(8, full - Math.abs(o));
+    const at = o > 0 ? track - len : o < 0 ? 0 : (track - full) * st / max;
+    bar.style.height = len + 'px'; bar.style.transform = 'translateY(' + ((a.top - b.top) / k + head + at) + 'px)';
+    if (live !== bar) { hide(); live = bar; }
+    bar.classList.add('show'); clearTimeout(bar.timer); bar.timer = setTimeout(hide, 1000);
+  };
+  window.edgeBar = { hide };
+  let last = null;
+  document.addEventListener('scroll', (e) => {
+    const el = e.target; if (!el.matches || !el.matches(AREA)) return;
+    show(el);
+    if (ios) return;
+    // A flick that runs into the end carries on a little, then comes back
+    const st = el.scrollTop, max = el.scrollHeight - el.clientHeight, now = performance.now(), v = last && last.el === el && now - last.t < 60 ? (st - last.st) / (now - last.t || 1) : 0;
+    last = { el, st, t: now };
+    if (!held && Math.abs(v) > 0.4 && (st <= 0 || st >= max - 1)) bump(el, Math.max(-34, Math.min(34, v * 14)));
+  }, true);
+  if (ios) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), rubber = (x, d) => Math.sign(x) * (1 - 1 / (Math.abs(x) * 0.55 / d + 1)) * d;
+  let held = null;
+  const kids = (el) => [...el.children].filter((c) => c.style);
+  const pull = (el, o, ms) => { kids(el).forEach((c) => { c.style.transition = ms ? 'translate ' + ms + 'ms cubic-bezier(.2,.8,.2,1)' : 'none'; c.style.translate = o ? '0 ' + -o + 'px' : ms ? '0 0' : ''; }); show(el, o); };
+  const free = (el) => { pull(el, 0, 420); clearTimeout(el.freed); el.freed = setTimeout(() => kids(el).forEach((c) => { c.style.transition = ''; c.style.translate = ''; }), 440); };
+  const bump = (el, o) => { if (calm.matches || el.bumped) return; el.bumped = true; kids(el).forEach((c) => { c.style.transition = 'translate 110ms ease-out'; c.style.translate = '0 ' + -o + 'px'; }); setTimeout(() => { free(el); el.bumped = false; }, 110); };
+  document.addEventListener('touchstart', (e) => {
+    const el = e.touches.length === 1 && e.target.closest(AREA), t = e.touches[0];
+    held = el && !e.target.closest('.bar') ? { el, x: t.clientX, y: t.clientY, from: null, o: 0, vert: null } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    const h = held; if (!h || calm.matches) return;
+    const t = e.touches[0], dy = h.y - t.clientY, el = h.el, max = el.scrollHeight - el.clientHeight;
+    if (h.vert === null) { if (Math.abs(dy) < 6 && Math.abs(t.clientX - h.x) < 6) return; h.vert = Math.abs(dy) >= Math.abs(t.clientX - h.x); }
+    if (!h.vert) { held = null; return; }
+    if (h.from === null && ((el.scrollTop <= 0 && dy < 0) || (el.scrollTop >= max - 1 && dy > 0))) { h.from = t.clientY; clearTimeout(el.freed); }
+    if (h.from === null) return;
+    if (e.cancelable) e.preventDefault();
+    const raw = h.from - t.clientY; h.o = (el.scrollTop <= 0 && raw < 0) || (el.scrollTop >= max - 1 && raw > 0) ? rubber(raw, el.clientHeight) : 0;
+    pull(el, h.o, 0);
+  }, { passive: false });
+  const end = () => { const h = held; held = null; if (h && h.from !== null) free(h.el); };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  let turn = null;
+  document.addEventListener('wheel', (e) => {
+    const el = e.target.closest(AREA); if (!el || calm.matches || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const max = el.scrollHeight - el.clientHeight; if (!((el.scrollTop <= 0 && e.deltaY < 0) || (el.scrollTop >= max - 1 && e.deltaY > 0))) return;
+    // Trackpads keep sending a fading tail after you let go; ignore it once the page has sprung back
+    if (turn && turn.el === el && turn.done) { clearTimeout(turn.quiet); turn.quiet = setTimeout(() => { turn = null; }, 140); return; }
+    if (!turn || turn.el !== el) turn = { el, sum: 0 };
+    turn.sum = Math.max(-260, Math.min(260, turn.sum + e.deltaY)); clearTimeout(el.freed); pull(el, rubber(turn.sum, el.clientHeight) * 0.5, 0);
+    const mine = turn, go = () => { if (mine.done) return; mine.done = true; free(el); mine.quiet = setTimeout(() => { if (turn === mine) turn = null; }, 140); };
+    clearTimeout(mine.stop); mine.stop = setTimeout(go, 70); if (!mine.cap) mine.cap = setTimeout(go, 260);
+  }, { passive: true });
+};
+const dayText = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...(o || { month: 'short', day: 'numeric', year: 'numeric' }) });
+const updatedOn = (d) => d ? 'Updated ' + (d === dayNow() ? 'today' : dayText(d)) : '';
+const initialsOf = (c) => ((c.first[0] || '') + (c.last[0] || '')).toUpperCase();
+const ticked = new Set();
+const tileVals = (c) => {
+  const o = c.ohsa[0] || { over: [], under: [], day: '' }, w = [...c.sizes].reverse().find((x) => x.weight), last = c.tests[c.tests.length - 1], n = c.notes.length, none = (l) => l.length ? l : ['None'];
+  // A milestone ticked here stays in place until the app is reopened, so a slip can be undone
+  const marks = !c.goals ? [] : c.milestones.filter((m) => !m.done || ticked.has(m.id)).map((m, i) => ({ ...m, line: i ? '1px solid #38383A' : '0', dim: m.done ? 0.5 : 1, ring: m.done ? '#30D158' : '#8A8A93', fill: m.done ? '#30D158' : 'transparent', tick: m.done ? '#FFFFFF' : 'transparent',
+    flip: () => { ticked.add(m.id); tellApp({ milestones: clientVals().milestones.map((x) => x.id === m.id ? { ...x, done: !x.done } : x), goalDay: dayNow() }); } }));
+  return { marks, anyMarks: marks.length > 0, noteSub: n ? n + (n > 1 ? ' notes' : ' note') : 'Add', goalText: c.goal || 'Set a goal', goalOn: updatedOn(c.goalDay) || 'Current goal', sizeSub: w ? w.weight + ' lb' : c.sizes.length ? updatedOn(c.sizes[c.sizes.length - 1].day) : 'Record', testSub: last ? updatedOn(last.day) : 'Record', squatOn: updatedOn(o.day), over: none(o.over), under: none(o.under) };
+};
+const clientVals = () => { const a = edgeApp(), c = { ...CLIENT, first: '', last: '', email: '', ...a.clients[a.at] }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, squat: c.ohsa.length > 0, noSquat: !c.ohsa.length, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '', ...tileVals(c) }; };
+const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
+// A picked photo is cut square and shrunk, so it saves quickly and stays on the phone
+const shrink = (file) => new Promise((ok, no) => {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => { const s = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 264; const x = c.getContext('2d'); x.fillStyle = '#1C1C1E'; x.fillRect(0, 0, 264, 264);
+    x.imageSmoothingQuality = 'high'; x.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) * 0.35, s, s, 0, 0, 264, 264); URL.revokeObjectURL(url); s ? ok(c.toDataURL('image/jpeg', 0.82)) : no(); };
+  img.onerror = () => { URL.revokeObjectURL(url); no(); }; img.src = url;
+});
+const pickFace = (e, now, done) => {
+  const host = e.currentTarget.closest('.layer,.app,.enter,.app,.layer') || document.body;
+  const choose = () => {
+    const old = document.getElementById('edge-photo'); if (old) old.remove();
+    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'edge-photo'; f.hidden = true; document.body.appendChild(f);
+    f.onchange = () => { const file = f.files[0]; f.remove(); if (file) shrink(file).then(done, () => say('That photo could not be opened. Try another one.')); }; f.click();
+  };
+  const sheet = (title, rows) => {
+    const d = document.createElement('div'); d.className = 'dim'; d.style.cssText = 'position: absolute; inset: 0; z-index: 9; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end';
+    const s = document.createElement('section'); s.className = 'glass blur'; s.setAttribute('aria-label', title); s.style.cssText = 'width: 100%; box-sizing: border-box; background: rgba(30,30,32,0.8); border-radius: 34px 34px 44px 44px; padding: 22px 16px 36px; display: flex; flex-direction: column; gap: 10px';
+    const h = document.createElement('h2'); h.textContent = title; h.style.cssText = 'margin: 0 0 8px; text-align: center; font-size: 20px; line-height: 25px; font-weight: 700'; s.appendChild(h);
+    const shut = () => { d.classList.add('out'); setTimeout(() => d.remove(), 230); };
+    rows.concat([['Cancel', '#FFFFFF']]).forEach(([t, color, act]) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'border: 0; font: inherit; cursor: pointer; height: 52px; border-radius: 26px; background: rgba(255,255,255,0.1); font-weight: 600; color: ' + color; b.onclick = () => { shut(); if (act) act(); }; s.appendChild(b); });
+    d.onclick = (v) => { if (v.target === d) shut(); }; d.appendChild(s); host.appendChild(d);
+  };
+  const say = (t) => sheet(t, []);
+  if (!now) return choose();
+  sheet('Profile Photo', [['Choose a New Photo', '#FFFFFF', choose], ['Remove Photo', '#FF6961', () => done('')]]);
+};
+const faceOf = (p) => p ? 'url(' + p + ')' : 'none';
+const digits = (v) => v.replace(/[^0-9]/g, '');
+// Phone numbers read +code xxx xxx xxxx. The code follows the client's country unless another one is typed with a +
+const CODES = { 'United States': '1', Australia: '61', Brazil: '55', Canada: '1', France: '33', Germany: '49', India: '91', Ireland: '353', Mexico: '52', 'New Zealand': '64', Turkey: '90', 'United Kingdom': '44' };
+const splitPhone = (v, country) => {
+  let code = CODES[country] || '1', d = digits(v);
+  if (v.trim()[0] === '+') { if (!d.startsWith(code)) { code = Object.values(CODES).sort((x, y) => y.length - x.length).find((x) => d.startsWith(x)); if (!code) return { code: '', nat: d }; } d = d.slice(code.length); }
+  // The 0 or 1 dialled inside a country is not part of the full number
+  return { code, nat: (code === '1' ? d.replace(/^1+/, '') : d.replace(/^0+/, '')).slice(0, code === '1' ? 10 : 15 - code.length) };
+};
+const showPhone = (code, n) => '+' + [code, n.slice(0, 3), n.slice(3, 6), n.slice(6)].filter(Boolean).join(' ');
+const phoneText = (v, country) => { if (!digits(v)) return ''; const { code, nat } = splitPhone(v, country); return code ? showPhone(code, nat) : '+' + nat; };
+const realPhone = (v, country) => splitPhone(v, country).nat ? phoneText(v, country) : '';
+const moveCode = (v, from, to) => { const p = splitPhone(v, from); return p.nat && p.code === CODES[from] ? phoneText('+' + CODES[to] + p.nat, to) : v; };
+// Correcting a digit in the middle keeps the cursor there
+const holdCaret = (k, el, v) => { if (k !== 'phone' || el.selectionStart === null || el.selectionStart >= el.value.length) return; const left = digits(el.value.slice(el.selectionStart)).length; requestAnimationFrame(() => { let i = v.length, n = 0; while (i > 0 && n < left) { i--; if (/[0-9]/.test(v[i])) n++; } el.setSelectionRange(i, i); }); };
+const tidy = (k, v, country) => k === 'phone' ? phoneText(v, country) : k === 'feet' ? digits(v) : k === 'inches' ? (+digits(v) > 11 ? '11' : digits(v)) : v;
+class Component extends DCLogic {
+// iPhone Safari only shows pressed buttons once something listens for touches
+componentDidMount() { document.addEventListener('touchstart', () => {}, { passive: true }); edgeScroll(); document.addEventListener('edge-client', () => this.setState({ told: Date.now() })); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) setTimeout(() => this.setState({ warm: true }), 250); }
+leave(e, go) {
+  const p = e.currentTarget.closest('.dim,.push,.rise');
+  if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  if (p.classList.contains('out')) return;
+  p.classList.add('out'); setTimeout(go, 230);
+}
+state = { seg: 0, form: false, draft: {}, span: 1, at: '', sel: null, kind: 0, test: 0, help: false };
+sync() { document.querySelectorAll('.pager').forEach((p) => [...p.children].forEach((c, i) => { c.inert = String(i) !== p.parentElement.dataset.tab; })); }
+componentDidUpdate() { this.sync(); }
+// The glass is drawn by hand each frame: l and r are its two edges in tabs, g is how far it has lifted in px
+glide(bar, to, ms) {
+  let k = bar.k;
+  if (!k) {
+    const [lens, pill] = bar.querySelectorAll('.lens,.pill'), c = getComputedStyle(lens), at = +c.getPropertyValue('--l'), n = +c.getPropertyValue('--n'), o = parseFloat(c.getPropertyValue('--o'));
+    k = bar.k = { lens, pill, n, o, w: lens.offsetWidth, on: false, v: { l: at, r: at, g: 0 }, move: {} };
+  }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, now = performance.now();
+  for (const x in to) k.move[x] = { a: k.v[x], b: to[x], t: now, d: calm ? 0 : ms[x] };
+  const draw = () => {
+    const v = k.v, one = (k.w - 2 * k.o) / k.n, x = k.o + v.l * one - 1.4 * v.g, wide = (v.r - v.l + 1) * one + 2.8 * v.g, y = k.o - v.g;
+    k.lens.style.clipPath = 'inset(' + y + 'px ' + (k.w - x - wide) + 'px ' + y + 'px ' + x + 'px round 40px)';
+    k.pill.style.cssText = 'position: absolute; right: auto; left: 0; top: ' + y + 'px; bottom: ' + y + 'px; width: ' + wide + 'px; transform: translateX(' + x + 'px)';
+  };
+  const step = () => {
+    const t = performance.now(); let busy = false;
+    for (const x in k.move) {
+      const m = k.move[x], p = m.d ? Math.min(1, (t - m.t) / m.d) : 1, q = 1 - p;
+      // The trailing edge starts slow and runs slightly past, which gives the stretch and the squeeze
+      k.v[x] = m.a + (m.b - m.a) * (m.d === 240 ? 1 - q * q * (1 + 1.9 * p - 2.6 * p * p * q) : 1 - q * q * q);
+      if (p < 1) busy = true; else { k.v[x] = m.b; delete k.move[x]; }
+    }
+    draw(); k.on = busy; if (busy) requestAnimationFrame(step);
+  };
+  if (!k.on) { k.on = true; step(); }
+}
+aim(bar, l, r, how) {
+  if (how === 'live') return this.glide(bar, { l, r }, { l: 0, r: 0 });
+  if (how === 'chase') return this.glide(bar, { l, r }, { l: 100, r: 100 });
+  const left = bar.classList.contains('left'); this.glide(bar, { l, r }, left ? { l: 170, r: 240 } : { l: 240, r: 170 });
+}
+// Lifted, the pill turns to clear glass; it sets back down just before it arrives
+lift(bar, ms) {
+  clearTimeout(bar.down); bar.classList.add('lift'); this.glide(bar, { g: 6 }, { g: 180 });
+  if (ms) bar.down = setTimeout(() => { bar.classList.remove('lift'); this.glide(bar, { g: 0 }, { g: 200 }); }, ms);
+}
+// Between two tabs the highlight is a little wider than at rest, so it stretches with the finger
+place(root, p) {
+  if (window.edgeBar) window.edgeBar.hide();
+  const n = +root.dataset.n, f = p - Math.floor(p), wide = p < 0 || p > n - 1 ? 0 : 0.3 * f * (1 - f), q = Math.max(0, Math.min(n - 1, p));
+  const bar = root.querySelector('.bar'); this.aim(bar, q - wide, q + wide, bar.classList.contains('chase') ? 'chase' : bar.classList.contains('drag') ? 'live' : '');
+  root.querySelector('.pager').style.transform = 'translateX(' + -100 * p + '%)';
+}
+go(e, tab) {
+  const root = e.currentTarget.closest('.tabs'), now = this.state.seg, from = this.g && this.g.on ? this.g.p : now;
+  const bar = root.querySelector('.bar');
+  [root, bar].forEach((x) => { x.classList.remove('drag', 'chase'); x.classList.toggle('left', tab < from); });
+  this.lift(bar, tab === from ? 60 : 190);
+  this.place(root, tab);
+  // Let the slide start before the rest of the screen updates
+  if (tab !== now) requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ seg: tab })));
+}
+down(e) {
+  this.swiped = false; this.g = null;
+  if (!e.isPrimary || e.button || e.target.closest('[style*="overflow-x: auto"]')) return;
+  const root = e.currentTarget, seg = root.querySelector('.bar').getBoundingClientRect();
+  this.g = { x: e.clientX, y: e.clientY, t: e.timeStamp, lx: e.clientX, v: 0, bar: !!e.target.closest('.bar'), seg, n: +root.dataset.n, w: root.getBoundingClientRect().width, from: this.state.seg, p: this.state.seg, off: 0, on: false };
+  if (this.g.bar) this.lift(root.querySelector('.bar'));
+}
+move(e) {
+  const g = this.g; if (!g || !e.isPrimary) return;
+  const root = e.currentTarget, dx = e.clientX - g.x, dy = e.clientY - g.y, last = g.n - 1, at = (e.clientX - g.seg.left) / g.seg.width * g.n - 0.5;
+  if (!g.on) {
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+    if (!g.bar && Math.abs(dy) > Math.abs(dx)) { this.g = null; return; }
+    if (Math.abs(dx) < 6) return;
+    g.on = true; this.swiped = true; root.setPointerCapture(e.pointerId); root.classList.add('drag'); const bar = root.querySelector('.bar'); bar.classList.add('drag'); this.lift(bar);
+    // Started on the highlight: carry it. Started on another tab: it runs to the finger
+    g.off = g.from - (at - dx / g.seg.width * g.n);
+    if (Math.abs(g.off) > 0.5) { g.off = 0; if (g.bar) { root.classList.add('chase'); bar.classList.add('chase'); } }
+  }
+  const dt = e.timeStamp - g.t; if (dt > 0) { g.v = 0.6 * (e.clientX - g.lx) / dt + 0.4 * g.v; g.lx = e.clientX; g.t = e.timeStamp; }
+  if (g.bar) g.p = Math.max(0, Math.min(last, at + g.off));
+  else { const p = g.from - dx / g.w; g.p = p < 0 ? p * 0.3 : p > last ? last + (p - last) * 0.3 : p; }
+  this.place(root, g.p);
+}
+up(e) {
+  const g = this.g; if (!g || !g.on) { if (g && g.bar) this.lift(e.currentTarget.querySelector('.bar'), 120); this.g = null; return; }
+  const still = e.type === 'pointercancel' || e.timeStamp - g.t > 80; let to = Math.round(g.p);
+  if (!g.bar) { if (!still && Math.abs(g.v) > 0.3) to = g.v < 0 ? Math.floor(g.p) + 1 : Math.ceil(g.p) - 1; to = Math.max(g.from - 1, Math.min(g.from + 1, to)); }
+  this.go(e, Math.max(0, Math.min(g.n - 1, to))); this.g = null;
+}
+// Bottom bar: tap a tab, or slide along it and let go
+goMain(bar, to) {
+  const now = this.state.main, from = this.m && this.m.on ? this.m.p : now; this.m = null;
+  bar.classList.remove('drag', 'chase'); bar.classList.toggle('left', to < from); this.aim(bar, to, to); this.lift(bar, to === from ? 60 : 190);
+  if (to !== now) requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ main: to, menu: false })));
+}
+nDown(e) { if (!e.isPrimary || e.button) return; const b = e.currentTarget; this.m = { x: e.clientX, box: b.getBoundingClientRect(), from: this.state.main, p: this.state.main, off: 0, on: false }; this.lift(b); }
+nMove(e) {
+  const m = this.m, b = e.currentTarget; if (!m || !e.isPrimary) return;
+  const at = (x) => (x - m.box.left) / m.box.width * 4 - 0.5;
+  if (!m.on) {
+    if (Math.abs(e.clientX - m.x) < 6) return;
+    m.on = true; b.setPointerCapture(e.pointerId); b.classList.add('drag'); m.off = m.from - at(m.x); if (Math.abs(m.off) > 0.5) { m.off = 0; b.classList.add('chase'); }
+  }
+  m.p = Math.max(0, Math.min(3, at(e.clientX) + m.off)); const f = m.p % 1, w = 0.3 * f * (1 - f); this.aim(b, m.p - w, m.p + w, b.classList.contains('chase') ? 'chase' : 'live');
+}
+nUp(e) { const m = this.m, b = e.currentTarget; if (!m) return; if (!m.on) { this.lift(b, 120); this.m = null; return; } this.slid = e.timeStamp; this.goMain(b, Math.round(m.p)); }
+renderVals() {
+  const t = this.state.seg;
+  return { me: clientVals(), pickPhoto: (e) => pickFace(e, clientVals().photo, (photo) => tellApp({ photo })), ...this.screen(), tab: t, cur0: t === 0, cur1: t === 1, cur2: t === 2, tab0: (e) => this.go(e, 0), tab1: (e) => this.go(e, 1), tab2: (e) => this.go(e, 2),
+    down: (e) => this.down(e), move: (e) => this.move(e), up: (e) => this.up(e),
+    scrolled: (e) => { if (e.target.classList.contains('pane')) e.target.classList.toggle('under', e.target.scrollTop > 2); },
+    // A swipe that ends on a button must not press it
+    tapGuard: (e) => { if (this.swiped && e.detail) { e.stopPropagation(); e.preventDefault(); } this.swiped = false; }, ...(this.state.main === undefined ? {} : this.mainVals()), ...(this.shell ? this.shell() : {}) };
+}
+mainVals() {
+  const m = this.state.main, v = { main: m, coach: { face: faceOf(edgeApp().trainer.photo) }, coachLabel: edgeApp().trainer.photo ? 'Change your photo' : 'Add your photo', pickCoach: (e) => pickFace(e, edgeApp().trainer.photo, (photo) => tellApp({}, { trainer: { ...edgeApp().trainer, photo } })), acct: (e) => this.goMain(e.currentTarget.closest('.mainwrap').querySelector('nav[aria-label="Main"]'), 3), nDown: (e) => this.nDown(e), nMove: (e) => this.nMove(e), nUp: (e) => this.nUp(e) };
+  [0, 1, 2, 3].forEach((k) => { v['here' + k] = m === k; v['main' + k] = (e) => { if (!(this.slid && e.timeStamp - this.slid < 350)) this.goMain(e.currentTarget.parentElement, k); }; });
+  return v;
+}
+screen() {
+  const me = clientVals(), s = this.state, list = me.tests, today = list.find((r) => r.day === dayNow()) || {};
+  const groups = TESTS.map(([name, rows]) => ({ name, rows: rows.map(([k, full, , unit, kind, zero], i) => { const v = newest(list, k);
+    return { name: full, unit, after: unit && '\u00a0' + unit, line: i ? '1px solid #38383A' : '0', value: v || zero, fg: v ? '#FFFFFF' : '#8A8A93', label: full + ', ' + (v ? v + ' ' + unit : 'not recorded') + '. Record', field: full + (unit ? ', ' + { lb: 'pounds', bpm: 'beats per minute' }[unit] : kind === 'time' ? ', minutes and seconds' : ''),
+      draft: s.draft[k] || '', hint: v || zero, keys: kind === 'num' ? 'decimal' : 'numeric', type: (e) => { const t = typeTest(k, e.target.value); this.setState((p) => ({ draft: { ...p.draft, [k]: t } })); } }; }) }));
+  const edits = {}; for (const k in s.draft) { const v = endTest(k, s.draft[k]); if (v !== (today[k] || '')) edits[k] = v; }
+  const ok = Object.keys(edits).length > 0, shut = (e) => this.leave(e, () => this.setState({ help: false, form: false, draft: {} }));
+  const tests = TESTS[s.kind][1], [key, name, , unit, kind] = tests[s.test], time = kind === 'time';
+  const h = chartVals(this, list.filter((r) => r[key]).map((r) => ({ day: r.day, n: time ? seconds(r[key]) : +r[key] })), { name, unit, time, color: '#5AB8FF', text: (n) => time ? clock(Math.round(n)) : String(+n.toFixed(1)) });
+  return { me, ...h, kinds: h.pill(TESTS.map((t) => t[0]), s.kind, (i) => ({ kind: i, test: 0 })), which: h.pill(tests.map((t) => t[2]), s.test, (i) => ({ test: i })), groups, updated: list.length ? updatedOn(list[list.length - 1].day) : 'Nothing recorded yet',
+    form: s.form, ok, bad: !ok, formDay: 'Today, ' + dayText(dayNow(), { month: 'long', day: 'numeric' }) + '. Fill in only the tests you did.', help: s.help, openHelp: () => this.setState({ help: true }), shut, cancel: shut,
+    add: () => { const { day, ...draft } = today; this.setState({ form: true, draft }); }, save: (e) => { tellApp({ tests: keepDay(list, edits) }); shut(e); } };
+}
+}
+</script>
+</body>
+</html>

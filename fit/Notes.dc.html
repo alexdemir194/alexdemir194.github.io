@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#000000;color-scheme:dark}
+input::placeholder,textarea::placeholder{color:#A1A1A8;opacity:1}
+a{color:#A6FF00;text-decoration:none}a:hover{color:#CDFF82}
+a:focus-visible,button:focus-visible{outline:3px solid #A6FF00;outline-offset:2px}
+.blur{-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+.glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.09),0 4px 16px rgba(0,0,0,.35) !important}
+.tint{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(50,85,0,.3),0 3px 14px rgba(186,255,79,.14) !important}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:#2C2C2E !important}}
+button,a{transition:transform .18s ease-out,opacity .18s ease-out,background-color .25s ease-out,color .25s ease-out;-webkit-tap-highlight-color:transparent}
+button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,button){transform:scale(.94);opacity:.85}
+.track{transition:background-color .25s ease-out}.knob{transition:transform .25s cubic-bezier(.3,1.3,.6,1)}
+.enter,.push{animation:push .38s cubic-bezier(.32,.72,0,1)}.rise,.dim>section{animation:rise .38s cubic-bezier(.32,.72,0,1)}.dim{animation:fade .25s ease-out}
+.push.out{animation:pushout .24s ease-in forwards}.rise.out,.dim.out>section{animation:riseout .24s ease-in forwards}.dim.out{animation:fadeout .24s ease-in forwards}
+@keyframes alert{from{opacity:0;transform:scale(1.12)}}.alert{animation:alert .24s cubic-bezier(.2,.8,.3,1);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1),0 16px 48px rgba(0,0,0,.5)}
+@keyframes push{from{transform:translateX(100%)}}@keyframes pushout{to{transform:translateX(100%)}}
+@keyframes rise{from{transform:translateY(100%)}}@keyframes riseout{to{transform:translateY(100%)}}
+[aria-label="Show clients"]{animation:pop .18s cubic-bezier(.3,.8,.3,1);transform-origin:90% 0}@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@keyframes fade{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+[style*="overflow-y: auto"]{position:relative;overscroll-behavior:none}[style*="overflow-y: auto"]::-webkit-scrollbar{display:none}
+.ios [style*="overflow-y: auto"]{overscroll-behavior:contain}.ios [style*="overflow-y: auto"]::before{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none}
+.thumb{position:absolute;right:3px;top:0;width:3px;border-radius:2px;background:rgba(255,255,255,.5);opacity:0;transition:opacity .3s ease-out;pointer-events:none}.thumb.show{opacity:1;transition-duration:.1s}
+</style>
+</helmet>
+<div class="enter" style="position: relative; width: 100%; height: var(--h); overflow: hidden; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 22px">
+<div style="height: var(--h); box-sizing: border-box; padding: var(--top) 16px 0; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; flex-shrink: 0"><a href="Dashboard.dc.html" aria-label="Back" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 6px rgba(0,0,0,0.08)"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg></a><h1 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600; white-space: nowrap">Notes</h1><span></span></div>
+<div style="flex: 1; min-height: 0; margin: 0 -16px; overflow-y: auto; scrollbar-width: none; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 16px"><sc-if value="{{some}}" hint-placeholder-val="{{false}}"><div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; overflow: hidden; flex-shrink: 0"><sc-for list="{{rows}}" as="n" hint-placeholder-count="2"><button onClick="{{n.open}}" style="border: 0; font: inherit; cursor: pointer; width: 100%; text-align: left; min-height: 72px; padding: 12px 16px; background: transparent; color: #FFFFFF; border-top: {{n.line}}; display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{n.head}}</span><span style="display: block; font-size: 15px; line-height: 20px; color: #A1A1A8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{n.date}}<span style="padding-left: 8px">{{n.line1}}</span></span></span><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8A8A93" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M1 1l6 6-6 6"></path></svg></button></sc-for></div></sc-if><sc-if value="{{none}}" hint-placeholder-val="{{true}}"><div style="padding: 120px 24px 0; text-align: center; color: #8A8A93"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.500h12A2.500 2.500 0 0 1 20.500 6v8.500l-6 6H6A2.500 2.500 0 0 1 3.500 18V6A2.500 2.500 0 0 1 6 3.500zM20 14.500h-3a2.500 2.500 0 0 0-2.500 2.500v3M7.500 8.500h9M7.500 12.500h5"></path></svg><h2 style="margin: 0; padding-top: 12px; color: #FFFFFF; font-size: 22px; line-height: 28px; font-weight: 700">No Notes Yet</h2><div style="font-size: 15px; line-height: 20px; color: #A1A1A8; margin-top: 4px">Tap + to write the first one.</div></div></sc-if></div>
+<button onClick="{{add}}" aria-label="Add note" class="tint" style="position: absolute; right: 20px; bottom: 36px; width: 60px; height: 60px; box-sizing: border-box; padding: 0; border: 0; border-radius: 30px; cursor: pointer; background: #A6FF00; color: #101A00; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+<sc-if value="{{editor}}" hint-placeholder-val="{{false}}"><section aria-label="Note" class="rise" style="position: absolute; inset: 0; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; box-sizing: border-box; padding: var(--top) 16px 34px; display: flex; flex-direction: column"><div style="display: grid; grid-template-columns: 86px 1fr 86px; align-items: center; flex-shrink: 0"><button onClick="{{cancel}}" class="glass" style="border: 0; padding: 0; font: inherit; cursor: pointer; height: 44px; border-radius: 22px; font-weight: 600; background: rgba(255,255,255,0.1); color: #FFFFFF">Cancel</button><h2 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600">Note</h2><button onClick="{{keep}}" disabled="{{blank}}" class="tint" style="border: 0; padding: 0; font: inherit; cursor: pointer; height: 44px; border-radius: 22px; font-weight: 600; background: {{saveBg}}; color: {{saveFg}}">Save</button></div><input id="note-title" value="{{title}}" onInput="{{setTitle}}" onChange="{{setTitle}}" maxlength="120" autocomplete="off" aria-label="Title" placeholder="Title" style="margin-top: 16px; flex-shrink: 0; border: 0; outline: none; box-sizing: border-box; width: 100%; height: 56px; padding: 0 4px; border-bottom: 1px solid #38383A; background: transparent; font: inherit; font-size: 22px; font-weight: 700; color: #FFFFFF"><textarea value="{{text}}" onInput="{{setText}}" onChange="{{setText}}" aria-label="Note" placeholder="Note" style="flex: 1; min-height: 0; border: 0; outline: none; box-sizing: border-box; width: 100%; padding: 14px 4px; resize: none; background: transparent; font: inherit; line-height: 24px; color: #FFFFFF; scrollbar-width: none"></textarea><sc-if value="{{editing}}" hint-placeholder-val="{{false}}"><button onClick="{{ask}}" style="border: 0; font: inherit; cursor: pointer; margin-top: 12px; height: 52px; border-radius: 26px; background: #1C1C1E; color: #FF6961; font-weight: 600; flex-shrink: 0">Delete Note</button></sc-if></section></sc-if>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{false}}"><div class="dim" style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end"><section aria-label="Delete note" class="glass blur" style="width: 100%; box-sizing: border-box; background: rgba(30,30,32,0.8); border-radius: 34px 34px 44px 44px; padding: 24px 16px 36px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; padding-bottom: 10px; text-align: center; font-size: 22px; line-height: 28px; font-weight: 700">Delete this note?</h2><button onClick="{{remove}}" style="border: 0; font: inherit; cursor: pointer; height: 52px; border-radius: 26px; background: #2C2C2E; color: #FF6961; font-weight: 600">Delete Note</button><button onClick="{{closeSheet}}" style="border: 0; font: inherit; cursor: pointer; height: 52px; border-radius: 26px; background: #2C2C2E; color: #FFFFFF; font-weight: 600">Cancel</button></section></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const edgeScroll = () => {
+  if (window.edgeBar) return;
+  const ios = CSS.supports('-webkit-touch-callout', 'none'), AREA = '[style*="overflow-y: auto"]', bars = new WeakMap(); let live = null;
+  document.documentElement.classList.toggle('ios', ios);
+  const hide = () => { if (live) { clearTimeout(live.timer); live.classList.remove('show'); live = null; } };
+  // The bar lives beside the page, not in it, so it stays put while the page moves
+  const show = (el, over) => {
+    const max = el.scrollHeight - el.clientHeight; if (max < 2) return;
+    const host = el.closest('.push,.rise,.base,.app,.layer'); if (!host) return;
+    let bar = bars.get(el);
+    if (!bar || bar.parentNode !== host) { bar = document.createElement('div'); bar.className = 'thumb'; bar.setAttribute('aria-hidden', 'true'); host.appendChild(bar); bars.set(el, bar); }
+    const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), k = b.width / host.offsetWidth || 1, st = el.scrollTop;
+    const o = over || (st < 0 ? st : st > max ? st - max : 0), pad = parseFloat(getComputedStyle(el).paddingBottom), head = el.classList.contains('pane') ? 18 : 4;
+    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.max(8, full - Math.abs(o));
+    const at = o > 0 ? track - len : o < 0 ? 0 : (track - full) * st / max;
+    bar.style.height = len + 'px'; bar.style.transform = 'translateY(' + ((a.top - b.top) / k + head + at) + 'px)';
+    if (live !== bar) { hide(); live = bar; }
+    bar.classList.add('show'); clearTimeout(bar.timer); bar.timer = setTimeout(hide, 1000);
+  };
+  window.edgeBar = { hide };
+  let last = null;
+  document.addEventListener('scroll', (e) => {
+    const el = e.target; if (!el.matches || !el.matches(AREA)) return;
+    show(el);
+    if (ios) return;
+    // A flick that runs into the end carries on a little, then comes back
+    const st = el.scrollTop, max = el.scrollHeight - el.clientHeight, now = performance.now(), v = last && last.el === el && now - last.t < 60 ? (st - last.st) / (now - last.t || 1) : 0;
+    last = { el, st, t: now };
+    if (!held && Math.abs(v) > 0.4 && (st <= 0 || st >= max - 1)) bump(el, Math.max(-34, Math.min(34, v * 14)));
+  }, true);
+  if (ios) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), rubber = (x, d) => Math.sign(x) * (1 - 1 / (Math.abs(x) * 0.55 / d + 1)) * d;
+  let held = null;
+  const kids = (el) => [...el.children].filter((c) => c.style);
+  const pull = (el, o, ms) => { kids(el).forEach((c) => { c.style.transition = ms ? 'translate ' + ms + 'ms cubic-bezier(.2,.8,.2,1)' : 'none'; c.style.translate = o ? '0 ' + -o + 'px' : ms ? '0 0' : ''; }); show(el, o); };
+  const free = (el) => { pull(el, 0, 420); clearTimeout(el.freed); el.freed = setTimeout(() => kids(el).forEach((c) => { c.style.transition = ''; c.style.translate = ''; }), 440); };
+  const bump = (el, o) => { if (calm.matches || el.bumped) return; el.bumped = true; kids(el).forEach((c) => { c.style.transition = 'translate 110ms ease-out'; c.style.translate = '0 ' + -o + 'px'; }); setTimeout(() => { free(el); el.bumped = false; }, 110); };
+  document.addEventListener('touchstart', (e) => {
+    const el = e.touches.length === 1 && e.target.closest(AREA), t = e.touches[0];
+    held = el && !e.target.closest('.bar') ? { el, x: t.clientX, y: t.clientY, from: null, o: 0, vert: null } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    const h = held; if (!h || calm.matches) return;
+    const t = e.touches[0], dy = h.y - t.clientY, el = h.el, max = el.scrollHeight - el.clientHeight;
+    if (h.vert === null) { if (Math.abs(dy) < 6 && Math.abs(t.clientX - h.x) < 6) return; h.vert = Math.abs(dy) >= Math.abs(t.clientX - h.x); }
+    if (!h.vert) { held = null; return; }
+    if (h.from === null && ((el.scrollTop <= 0 && dy < 0) || (el.scrollTop >= max - 1 && dy > 0))) { h.from = t.clientY; clearTimeout(el.freed); }
+    if (h.from === null) return;
+    if (e.cancelable) e.preventDefault();
+    const raw = h.from - t.clientY; h.o = (el.scrollTop <= 0 && raw < 0) || (el.scrollTop >= max - 1 && raw > 0) ? rubber(raw, el.clientHeight) : 0;
+    pull(el, h.o, 0);
+  }, { passive: false });
+  const end = () => { const h = held; held = null; if (h && h.from !== null) free(h.el); };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  let turn = null;
+  document.addEventListener('wheel', (e) => {
+    const el = e.target.closest(AREA); if (!el || calm.matches || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const max = el.scrollHeight - el.clientHeight; if (!((el.scrollTop <= 0 && e.deltaY < 0) || (el.scrollTop >= max - 1 && e.deltaY > 0))) return;
+    // Trackpads keep sending a fading tail after you let go; ignore it once the page has sprung back
+    if (turn && turn.el === el && turn.done) { clearTimeout(turn.quiet); turn.quiet = setTimeout(() => { turn = null; }, 140); return; }
+    if (!turn || turn.el !== el) turn = { el, sum: 0 };
+    turn.sum = Math.max(-260, Math.min(260, turn.sum + e.deltaY)); clearTimeout(el.freed); pull(el, rubber(turn.sum, el.clientHeight) * 0.5, 0);
+    const mine = turn, go = () => { if (mine.done) return; mine.done = true; free(el); mine.quiet = setTimeout(() => { if (turn === mine) turn = null; }, 140); };
+    clearTimeout(mine.stop); mine.stop = setTimeout(go, 70); if (!mine.cap) mine.cap = setTimeout(go, 260);
+  }, { passive: true });
+};
+const dayText = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...(o || { month: 'short', day: 'numeric', year: 'numeric' }) });
+const updatedOn = (d) => d ? 'Updated ' + (d === dayNow() ? 'today' : dayText(d)) : '';
+const initialsOf = (c) => ((c.first[0] || '') + (c.last[0] || '')).toUpperCase();
+const ticked = new Set();
+const tileVals = (c) => {
+  const o = c.ohsa[0] || { over: [], under: [], day: '' }, w = [...c.sizes].reverse().find((x) => x.weight), last = c.tests[c.tests.length - 1], n = c.notes.length, none = (l) => l.length ? l : ['None'];
+  // A milestone ticked here stays in place until the app is reopened, so a slip can be undone
+  const marks = !c.goals ? [] : c.milestones.filter((m) => !m.done || ticked.has(m.id)).map((m, i) => ({ ...m, line: i ? '1px solid #38383A' : '0', dim: m.done ? 0.5 : 1, ring: m.done ? '#30D158' : '#8A8A93', fill: m.done ? '#30D158' : 'transparent', tick: m.done ? '#FFFFFF' : 'transparent',
+    flip: () => { ticked.add(m.id); tellApp({ milestones: clientVals().milestones.map((x) => x.id === m.id ? { ...x, done: !x.done } : x), goalDay: dayNow() }); } }));
+  return { marks, anyMarks: marks.length > 0, noteSub: n ? n + (n > 1 ? ' notes' : ' note') : 'Add', goalText: c.goal || 'Set a goal', goalOn: updatedOn(c.goalDay) || 'Current goal', sizeSub: w ? w.weight + ' lb' : c.sizes.length ? updatedOn(c.sizes[c.sizes.length - 1].day) : 'Record', testSub: last ? updatedOn(last.day) : 'Record', squatOn: updatedOn(o.day), over: none(o.over), under: none(o.under) };
+};
+const clientVals = () => { const a = edgeApp(), c = { ...CLIENT, first: '', last: '', email: '', ...a.clients[a.at] }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, squat: c.ohsa.length > 0, noSquat: !c.ohsa.length, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '', ...tileVals(c) }; };
+const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
+// A picked photo is cut square and shrunk, so it saves quickly and stays on the phone
+const shrink = (file) => new Promise((ok, no) => {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => { const s = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 264; const x = c.getContext('2d'); x.fillStyle = '#1C1C1E'; x.fillRect(0, 0, 264, 264);
+    x.imageSmoothingQuality = 'high'; x.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) * 0.35, s, s, 0, 0, 264, 264); URL.revokeObjectURL(url); s ? ok(c.toDataURL('image/jpeg', 0.82)) : no(); };
+  img.onerror = () => { URL.revokeObjectURL(url); no(); }; img.src = url;
+});
+const pickFace = (e, now, done) => {
+  const host = e.currentTarget.closest('.layer,.app,.enter,.app,.layer') || document.body;
+  const choose = () => {
+    const old = document.getElementById('edge-photo'); if (old) old.remove();
+    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'edge-photo'; f.hidden = true; document.body.appendChild(f);
+    f.onchange = () => { const file = f.files[0]; f.remove(); if (file) shrink(file).then(done, () => say('That photo could not be opened. Try another one.')); }; f.click();
+  };
+  const sheet = (title, rows) => {
+    const d = document.createElement('div'); d.className = 'dim'; d.style.cssText = 'position: absolute; inset: 0; z-index: 9; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end';
+    const s = document.createElement('section'); s.className = 'glass blur'; s.setAttribute('aria-label', title); s.style.cssText = 'width: 100%; box-sizing: border-box; background: rgba(30,30,32,0.8); border-radius: 34px 34px 44px 44px; padding: 22px 16px 36px; display: flex; flex-direction: column; gap: 10px';
+    const h = document.createElement('h2'); h.textContent = title; h.style.cssText = 'margin: 0 0 8px; text-align: center; font-size: 20px; line-height: 25px; font-weight: 700'; s.appendChild(h);
+    const shut = () => { d.classList.add('out'); setTimeout(() => d.remove(), 230); };
+    rows.concat([['Cancel', '#FFFFFF']]).forEach(([t, color, act]) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'border: 0; font: inherit; cursor: pointer; height: 52px; border-radius: 26px; background: rgba(255,255,255,0.1); font-weight: 600; color: ' + color; b.onclick = () => { shut(); if (act) act(); }; s.appendChild(b); });
+    d.onclick = (v) => { if (v.target === d) shut(); }; d.appendChild(s); host.appendChild(d);
+  };
+  const say = (t) => sheet(t, []);
+  if (!now) return choose();
+  sheet('Profile Photo', [['Choose a New Photo', '#FFFFFF', choose], ['Remove Photo', '#FF6961', () => done('')]]);
+};
+const faceOf = (p) => p ? 'url(' + p + ')' : 'none';
+const digits = (v) => v.replace(/[^0-9]/g, '');
+// Phone numbers read +code xxx xxx xxxx. The code follows the client's country unless another one is typed with a +
+const CODES = { 'United States': '1', Australia: '61', Brazil: '55', Canada: '1', France: '33', Germany: '49', India: '91', Ireland: '353', Mexico: '52', 'New Zealand': '64', Turkey: '90', 'United Kingdom': '44' };
+const splitPhone = (v, country) => {
+  let code = CODES[country] || '1', d = digits(v);
+  if (v.trim()[0] === '+') { if (!d.startsWith(code)) { code = Object.values(CODES).sort((x, y) => y.length - x.length).find((x) => d.startsWith(x)); if (!code) return { code: '', nat: d }; } d = d.slice(code.length); }
+  // The 0 or 1 dialled inside a country is not part of the full number
+  return { code, nat: (code === '1' ? d.replace(/^1+/, '') : d.replace(/^0+/, '')).slice(0, code === '1' ? 10 : 15 - code.length) };
+};
+const showPhone = (code, n) => '+' + [code, n.slice(0, 3), n.slice(3, 6), n.slice(6)].filter(Boolean).join(' ');
+const phoneText = (v, country) => { if (!digits(v)) return ''; const { code, nat } = splitPhone(v, country); return code ? showPhone(code, nat) : '+' + nat; };
+const realPhone = (v, country) => splitPhone(v, country).nat ? phoneText(v, country) : '';
+const moveCode = (v, from, to) => { const p = splitPhone(v, from); return p.nat && p.code === CODES[from] ? phoneText('+' + CODES[to] + p.nat, to) : v; };
+// Correcting a digit in the middle keeps the cursor there
+const holdCaret = (k, el, v) => { if (k !== 'phone' || el.selectionStart === null || el.selectionStart >= el.value.length) return; const left = digits(el.value.slice(el.selectionStart)).length; requestAnimationFrame(() => { let i = v.length, n = 0; while (i > 0 && n < left) { i--; if (/[0-9]/.test(v[i])) n++; } el.setSelectionRange(i, i); }); };
+const tidy = (k, v, country) => k === 'phone' ? phoneText(v, country) : k === 'feet' ? digits(v) : k === 'inches' ? (+digits(v) > 11 ? '11' : digits(v)) : v;
+class Component extends DCLogic {
+// iPhone Safari only shows pressed buttons once something listens for touches
+componentDidMount() { document.addEventListener('touchstart', () => {}, { passive: true }); edgeScroll(); document.addEventListener('edge-client', () => this.setState({ told: Date.now() })); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) setTimeout(() => this.setState({ warm: true }), 250); }
+leave(e, go) {
+  const p = e.currentTarget.closest('.dim,.push,.rise');
+  if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  if (p.classList.contains('out')) return;
+  p.classList.add('out'); setTimeout(go, 230);
+}
+state = { id: null, title: '', text: '', sheet: false };
+open(n) { this.setState({ id: n.id, title: n.title, text: n.text }); requestAnimationFrame(() => requestAnimationFrame(() => { const i = document.getElementById('note-title'); if (i && n.id === 'new') i.focus({ preventScroll: true }); })); }
+renderVals() {
+  const me = clientVals(), s = this.state, list = me.notes, title = s.title.trim(), blank = !title && !s.text.trim();
+  const shut = (e) => this.leave(e, () => this.setState({ id: null }));
+  return { me, some: list.length > 0, none: !list.length, add: () => this.open({ id: 'new', title: '', text: '' }),
+    rows: list.map((n, i) => { const lines = n.text.split('\n').map((x) => x.trim()).filter(Boolean), head = n.title || lines[0]; return { head, line1: (n.title ? lines[0] : lines[1]) || '', date: dayText(n.day), line: i ? '1px solid #38383A' : '0', open: () => this.open(n) }; }),
+    editor: !!s.id, editing: !!s.id && s.id !== 'new', title: s.title, text: s.text, blank, saveBg: blank ? '#2C2C2E' : '#A6FF00', saveFg: blank ? '#A1A1A8' : '#101A00', setTitle: (e) => this.setState({ title: e.target.value }), setText: (e) => this.setState({ text: e.target.value }), cancel: shut,
+    // The note just written or changed goes to the top
+    keep: (e) => { if (!blank) this.leave(e, () => { tellApp({ notes: [{ id: s.id === 'new' ? newId() : s.id, title, text: s.text.trim(), day: dayNow() }, ...list.filter((n) => n.id !== s.id)] }); this.setState({ id: null }); }); },
+    sheet: s.sheet, ask: () => this.setState({ sheet: true }), closeSheet: (e) => this.leave(e, () => this.setState({ sheet: false })), remove: (e) => { tellApp({ notes: list.filter((n) => n.id !== s.id) }); this.leave(e, () => this.setState({ sheet: false, id: null })); } };
+}
+}
+</script>
+</body>
+</html>

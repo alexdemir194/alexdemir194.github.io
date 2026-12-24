@@ -107,8 +107,18 @@ const edgeScroll = () => {
     clearTimeout(mine.stop); mine.stop = setTimeout(go, 70); if (!mine.cap) mine.cap = setTimeout(go, 260);
   }, { passive: true });
 };
+const dayText = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...(o || { month: 'short', day: 'numeric', year: 'numeric' }) });
+const updatedOn = (d) => d ? 'Updated ' + (d === dayNow() ? 'today' : dayText(d)) : '';
 const initialsOf = (c) => ((c.first[0] || '') + (c.last[0] || '')).toUpperCase();
-const clientVals = () => { const a = edgeApp(), c = a.clients[a.at] || { ...CLIENT, first: '', last: '', email: '' }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, noSquat: !c.squat, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '' }; };
+const ticked = new Set();
+const tileVals = (c) => {
+  const o = c.ohsa[0] || { over: [], under: [], day: '' }, w = [...c.sizes].reverse().find((x) => x.weight), last = c.tests[c.tests.length - 1], n = c.notes.length, none = (l) => l.length ? l : ['None'];
+  // A milestone ticked here stays in place until the app is reopened, so a slip can be undone
+  const marks = !c.goals ? [] : c.milestones.filter((m) => !m.done || ticked.has(m.id)).map((m, i) => ({ ...m, line: i ? '1px solid #38383A' : '0', dim: m.done ? 0.5 : 1, ring: m.done ? '#30D158' : '#8A8A93', fill: m.done ? '#30D158' : 'transparent', tick: m.done ? '#FFFFFF' : 'transparent',
+    flip: () => { ticked.add(m.id); tellApp({ milestones: clientVals().milestones.map((x) => x.id === m.id ? { ...x, done: !x.done } : x), goalDay: dayNow() }); } }));
+  return { marks, anyMarks: marks.length > 0, noteSub: n ? n + (n > 1 ? ' notes' : ' note') : 'Add', goalText: c.goal || 'Set a goal', goalOn: updatedOn(c.goalDay) || 'Current goal', sizeSub: w ? w.weight + ' lb' : c.sizes.length ? updatedOn(c.sizes[c.sizes.length - 1].day) : 'Record', testSub: last ? updatedOn(last.day) : 'Record', squatOn: updatedOn(o.day), over: none(o.over), under: none(o.under) };
+};
+const clientVals = () => { const a = edgeApp(), c = { ...CLIENT, first: '', last: '', email: '', ...a.clients[a.at] }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, squat: c.ohsa.length > 0, noSquat: !c.ohsa.length, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '', ...tileVals(c) }; };
 const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
 // A picked photo is cut square and shrunk, so it saves quickly and stays on the phone
 const shrink = (file) => new Promise((ok, no) => {
@@ -159,6 +169,7 @@ componentDidMount() { document.addEventListener('touchstart', () => {}, { passiv
 leave(e, go) {
   const p = e.currentTarget.closest('.dim,.push,.rise');
   if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  if (p.classList.contains('out')) return;
   p.classList.add('out'); setTimeout(go, 230);
 }
 renderVals() {

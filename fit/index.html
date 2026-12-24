@@ -12,8 +12,9 @@
 #soon{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);padding:12px 20px;border-radius:24px;background:rgba(60,60,64,.94);color:#fff;font:600 15px/20px -apple-system,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;white-space:nowrap}#soon.on{opacity:1;transform:translate(-50%,0)}</style>
 <script>
 // The one list of clients. Kept on this phone at once, and in the person's private space on the page so it follows them to other devices
-const CLIENT = { country: 'United States', phone: '', feet: '', inches: '', birthday: '', sex: '', photo: '', goal: '', squat: false, removed: false, goals: true, ready: true, food: false, size: true, perf: true };
+const CLIENT = { country: 'United States', phone: '', feet: '', inches: '', birthday: '', sex: '', photo: '', goal: '', removed: false, goals: true, ready: true, food: false, size: true, perf: true, notes: [], milestones: [], activity: '', goalDay: '', sizes: [], pics: {}, tests: [], ohsa: [] };
 const isoDay = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dayNow = () => isoDay(new Date());
 const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const KEY = 'trainer-app-v1', sent = {}; let cloud = null, busy = false, again = false;
 window.edgeSaved = 'Saved on this device';
@@ -151,6 +152,12 @@ button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,
 <sc-if value="{{upExercises}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Exercises" style="position: absolute; inset: 0"><dc-import name="Exercises" browse="{{here1}}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{upWorkouts}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Workouts" style="position: absolute; inset: 0"><dc-import name="Workouts" browse="{{here1}}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{upPrograms}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Programs" style="position: absolute; inset: 0"><dc-import name="Programs" browse="{{here1}}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{upNotes}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Notes" style="position: absolute; inset: 0"><dc-import name="Notes" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{upHealthData}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="HealthData" style="position: absolute; inset: 0"><dc-import name="HealthData" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{upGoals}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Goals" style="position: absolute; inset: 0"><dc-import name="Goals" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{upMeasurements}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Measurements" style="position: absolute; inset: 0"><dc-import name="Measurements" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{upPerformance}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Performance" style="position: absolute; inset: 0"><dc-import name="Performance" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{upSquat}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Squat" style="position: absolute; inset: 0"><dc-import name="Squat" hint-size="390px,844px"></dc-import></div></sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
@@ -220,8 +227,18 @@ const edgeScroll = () => {
     clearTimeout(mine.stop); mine.stop = setTimeout(go, 70); if (!mine.cap) mine.cap = setTimeout(go, 260);
   }, { passive: true });
 };
+const dayText = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...(o || { month: 'short', day: 'numeric', year: 'numeric' }) });
+const updatedOn = (d) => d ? 'Updated ' + (d === dayNow() ? 'today' : dayText(d)) : '';
 const initialsOf = (c) => ((c.first[0] || '') + (c.last[0] || '')).toUpperCase();
-const clientVals = () => { const a = edgeApp(), c = a.clients[a.at] || { ...CLIENT, first: '', last: '', email: '' }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, noSquat: !c.squat, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '' }; };
+const ticked = new Set();
+const tileVals = (c) => {
+  const o = c.ohsa[0] || { over: [], under: [], day: '' }, w = [...c.sizes].reverse().find((x) => x.weight), last = c.tests[c.tests.length - 1], n = c.notes.length, none = (l) => l.length ? l : ['None'];
+  // A milestone ticked here stays in place until the app is reopened, so a slip can be undone
+  const marks = !c.goals ? [] : c.milestones.filter((m) => !m.done || ticked.has(m.id)).map((m, i) => ({ ...m, line: i ? '1px solid #38383A' : '0', dim: m.done ? 0.5 : 1, ring: m.done ? '#30D158' : '#8A8A93', fill: m.done ? '#30D158' : 'transparent', tick: m.done ? '#FFFFFF' : 'transparent',
+    flip: () => { ticked.add(m.id); tellApp({ milestones: clientVals().milestones.map((x) => x.id === m.id ? { ...x, done: !x.done } : x), goalDay: dayNow() }); } }));
+  return { marks, anyMarks: marks.length > 0, noteSub: n ? n + (n > 1 ? ' notes' : ' note') : 'Add', goalText: c.goal || 'Set a goal', goalOn: updatedOn(c.goalDay) || 'Current goal', sizeSub: w ? w.weight + ' lb' : c.sizes.length ? updatedOn(c.sizes[c.sizes.length - 1].day) : 'Record', testSub: last ? updatedOn(last.day) : 'Record', squatOn: updatedOn(o.day), over: none(o.over), under: none(o.under) };
+};
+const clientVals = () => { const a = edgeApp(), c = { ...CLIENT, first: '', last: '', email: '', ...a.clients[a.at] }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, squat: c.ohsa.length > 0, noSquat: !c.ohsa.length, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '', ...tileVals(c) }; };
 const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
 // A picked photo is cut square and shrunk, so it saves quickly and stays on the phone
 const shrink = (file) => new Promise((ok, no) => {
@@ -272,19 +289,20 @@ componentDidMount() { document.addEventListener('touchstart', () => {}, { passiv
 leave(e, go) {
   const p = e.currentTarget.closest('.dim,.push,.rise');
   if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  if (p.classList.contains('out')) return;
   p.classList.add('out'); setTimeout(go, 230);
 }
 state = { gone: null, warm: false, main: 0, seg: 'Clients', q: '', filter: 'All', menu: false };
 shell() {
   const s = this.state, v = { yes: true };
-  ['Scheduled','Activity','Supersets','DashSettings','Calculators','EditProfile','AddClient','Exercises','Workouts','Programs'].forEach((n) => { v['up' + n] = s.warm && s.gone !== n; });
+  ['Scheduled','Activity','Supersets','DashSettings','Calculators','EditProfile','AddClient','Exercises','Workouts','Programs','Notes','HealthData','Goals','Measurements','Performance','Squat'].forEach((n) => { v['up' + n] = s.warm && s.gone !== n; });
   return { ...v, sDown: (e) => this.sDown(e), sMove: (e) => this.sMove(e), sUp: (e) => this.sUp(e),
     sGuard: (e) => { if (this.back0 && e.detail) { e.stopPropagation(); e.preventDefault(); } this.back0 = false; },
     sLink: (e) => { const a = e.target.closest('a[href$=".dc.html"]'); if (a) { e.preventDefault(); this.route(e.currentTarget, a.getAttribute('href').replace('.dc.html', '')); } } };
 }
 layer(app, i) { const n = this.stack[i]; return i < 0 ? app.querySelector('.base') : app.querySelector('.layer[data-screen="' + n + '"]'); }
 route(app, name) {
-  this.stack = this.stack || []; const client = /^(Schedule|John|Profile)/.test(name);
+  this.stack = this.stack || []; const client = /^(Schedule|John|Profile|Dashboard)/.test(name);
   if (name === 'Home' || name === 'Libraries' || (client && this.state.main)) return this.pop(app, 0); // opened from Libraries or My Account: go back there
   if (!client) return this.push(app, name);
   if (!this.stack.includes('Scheduled')) return this.push(app, 'Scheduled');
