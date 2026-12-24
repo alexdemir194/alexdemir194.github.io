@@ -82,6 +82,7 @@ body{margin:0;color-scheme:dark}
 input::placeholder{color:#A1A1A8;opacity:1}
 a{color:#A6FF00;text-decoration:none}a:hover{color:#CDFF82}
 a:focus-visible,button:focus-visible{outline:3px solid #A6FF00;outline-offset:2px}
+.tiles>:last-child:nth-child(odd){grid-column:span 2}
 .glassy{contain:layout style}.lens,.pill{--l:0;--r:0;--g:0px;transition:background-color .2s ease-out,opacity .2s ease-out}
 .lens{background:#0E0F0D;clip-path:inset(calc(var(--o) - var(--g)) calc(var(--o) + (var(--n) - 1 - var(--r))*(100% - 2*var(--o))/var(--n) - 1.4*var(--g)) calc(var(--o) - var(--g)) calc(var(--o) + var(--l)*(100% - 2*var(--o))/var(--n) - 1.4*var(--g)) round 40px)}.lift>.glassy>.lens{background:#2B2C2B}
 .pill{left:calc(var(--o) + var(--l)*(100% - 2*var(--o))/var(--n) - 1.4*var(--g));right:calc(var(--o) + (var(--n) - 1 - var(--r))*(100% - 2*var(--o))/var(--n) - 1.4*var(--g));top:calc(var(--o) - var(--g));bottom:calc(var(--o) - var(--g));border-radius:40px;opacity:0;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,255,255,.16),inset 3px 0 4px -3px rgba(255,90,120,.6),inset -3px 0 4px -3px rgba(90,205,255,.7),0 3px 10px rgba(0,0,0,.3)}
@@ -158,7 +159,6 @@ button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,
 <sc-if value="{{upWorkouts}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Workouts" style="position: absolute; inset: 0"><dc-import name="Workouts" browse="{{here1}}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{upPrograms}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Programs" style="position: absolute; inset: 0"><dc-import name="Programs" browse="{{here1}}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{upNotes}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Notes" style="position: absolute; inset: 0"><dc-import name="Notes" hint-size="390px,844px"></dc-import></div></sc-if>
-<sc-if value="{{upHealthData}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="HealthData" style="position: absolute; inset: 0"><dc-import name="HealthData" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{upGoals}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Goals" style="position: absolute; inset: 0"><dc-import name="Goals" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{upMeasurements}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Measurements" style="position: absolute; inset: 0"><dc-import name="Measurements" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{upPerformance}}" hint-placeholder-val="{{false}}"><div class="layer" data-screen="Performance" style="position: absolute; inset: 0"><dc-import name="Performance" hint-size="390px,844px"></dc-import></div></sc-if>
@@ -243,7 +243,7 @@ const tileVals = (c) => {
     flip: () => { ticked.add(m.id); tellApp({ milestones: clientVals().milestones.map((x) => x.id === m.id ? { ...x, done: !x.done } : x), goalDay: dayNow() }); } }));
   return { marks, anyMarks: marks.length > 0, noteSub: n ? n + (n > 1 ? ' notes' : ' note') : 'Add', goalText: c.goal || 'Set a goal', goalOn: updatedOn(c.goalDay) || 'Current goal', sizeSub: w ? w.weight + ' lb' : c.sizes.length ? updatedOn(c.sizes[c.sizes.length - 1].day) : 'Record', testSub: last ? updatedOn(last.day) : 'Record', squatOn: updatedOn(o.day), over: none(o.over), under: none(o.under) };
 };
-const clientVals = () => { const a = edgeApp(), c = { ...CLIENT, first: '', last: '', email: '', ...a.clients[a.at] }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, squat: c.ohsa.length > 0, noSquat: !c.ohsa.length, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '', ...tileVals(c) }; };
+const clientVals = () => { const a = edgeApp(), c = { ...CLIENT, first: '', last: '', email: '', ...a.clients[a.at] }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, tel: 'tel:' + phoneText(c.phone || '', c.country).replace(/ /g, ''), mail: 'mailto:' + encodeURIComponent(c.email).replace('%40', '@'), squat: c.ohsa.length > 0, noSquat: !c.ohsa.length, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '', ...tileVals(c) }; };
 const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
 // A picked photo is cut square and shrunk, so it saves quickly and stays on the phone
 const shrink = (file) => new Promise((ok, no) => {
@@ -300,7 +300,7 @@ leave(e, go) {
 state = { gone: null, warm: false, main: 0, seg: 'Clients', q: '', filter: 'All', menu: false };
 shell() {
   const s = this.state, v = { yes: true };
-  ['Scheduled','Activity','Supersets','DashSettings','Calculators','EditProfile','AddClient','Exercises','Workouts','Programs','Notes','HealthData','Goals','Measurements','Performance','Squat'].forEach((n) => { v['up' + n] = s.warm && s.gone !== n; });
+  ['Scheduled','Activity','Supersets','DashSettings','Calculators','EditProfile','AddClient','Exercises','Workouts','Programs','Notes','Goals','Measurements','Performance','Squat'].forEach((n) => { v['up' + n] = s.warm && s.gone !== n; });
   return { ...v, sDown: (e) => this.sDown(e), sMove: (e) => this.sMove(e), sUp: (e) => this.sUp(e),
     sGuard: (e) => { if (this.back0 && e.detail) { e.stopPropagation(); e.preventDefault(); } this.back0 = false; },
     sLink: (e) => { const a = e.target.closest('a[href$=".dc.html"]'); if (a) { e.preventDefault(); this.route(e.currentTarget, a.getAttribute('href').replace('.dc.html', '')); } } };
