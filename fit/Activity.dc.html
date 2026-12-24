@@ -109,10 +109,51 @@ const edgeScroll = () => {
   }, { passive: true });
 };
 const initialsOf = (c) => ((c.first[0] || '') + (c.last[0] || '')).toUpperCase();
-const clientVals = () => { const a = edgeApp(), c = a.clients[a.at] || { ...CLIENT, first: '', last: '', email: '' }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), noPhone: !c.phone, noSquat: !c.squat, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '' }; };
+const clientVals = () => { const a = edgeApp(), c = a.clients[a.at] || { ...CLIENT, first: '', last: '', email: '' }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, noSquat: !c.squat, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '' }; };
 const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
-const digits = (v) => v.replace(/\D/g, '');
-const tidy = (k, v) => k === 'phone' ? v.replace(/[^\d+() -]/g, '') : k === 'feet' ? digits(v) : k === 'inches' ? (+digits(v) > 11 ? '11' : digits(v)) : v;
+// A picked photo is cut square and shrunk, so it saves quickly and stays on the phone
+const shrink = (file) => new Promise((ok, no) => {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => { const s = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 264; const x = c.getContext('2d'); x.fillStyle = '#1C1C1E'; x.fillRect(0, 0, 264, 264);
+    x.imageSmoothingQuality = 'high'; x.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) * 0.35, s, s, 0, 0, 264, 264); URL.revokeObjectURL(url); s ? ok(c.toDataURL('image/jpeg', 0.82)) : no(); };
+  img.onerror = () => { URL.revokeObjectURL(url); no(); }; img.src = url;
+});
+const pickFace = (e, now, done) => {
+  const host = e.currentTarget.closest('.layer,.app,.enter,.app,.layer') || document.body;
+  const choose = () => {
+    const old = document.getElementById('edge-photo'); if (old) old.remove();
+    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'edge-photo'; f.hidden = true; document.body.appendChild(f);
+    f.onchange = () => { const file = f.files[0]; f.remove(); if (file) shrink(file).then(done, () => say('That photo could not be opened. Try another one.')); }; f.click();
+  };
+  const sheet = (title, rows) => {
+    const d = document.createElement('div'); d.className = 'dim'; d.style.cssText = 'position: absolute; inset: 0; z-index: 9; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end';
+    const s = document.createElement('section'); s.className = 'glass blur'; s.setAttribute('aria-label', title); s.style.cssText = 'width: 100%; box-sizing: border-box; background: rgba(30,30,32,0.8); border-radius: 34px 34px 44px 44px; padding: 22px 16px 36px; display: flex; flex-direction: column; gap: 10px';
+    const h = document.createElement('h2'); h.textContent = title; h.style.cssText = 'margin: 0 0 8px; text-align: center; font-size: 20px; line-height: 25px; font-weight: 700'; s.appendChild(h);
+    const shut = () => { d.classList.add('out'); setTimeout(() => d.remove(), 230); };
+    rows.concat([['Cancel', '#FFFFFF']]).forEach(([t, color, act]) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'border: 0; font: inherit; cursor: pointer; height: 52px; border-radius: 26px; background: rgba(255,255,255,0.1); font-weight: 600; color: ' + color; b.onclick = () => { shut(); if (act) act(); }; s.appendChild(b); });
+    d.onclick = (v) => { if (v.target === d) shut(); }; d.appendChild(s); host.appendChild(d);
+  };
+  const say = (t) => sheet(t, []);
+  if (!now) return choose();
+  sheet('Profile Photo', [['Choose a New Photo', '#FFFFFF', choose], ['Remove Photo', '#FF6961', () => done('')]]);
+};
+const faceOf = (p) => p ? 'url(' + p + ')' : 'none';
+const digits = (v) => v.replace(/[^0-9]/g, '');
+// Phone numbers read +code xxx xxx xxxx. The code follows the client's country unless another one is typed with a +
+const CODES = { 'United States': '1', Australia: '61', Brazil: '55', Canada: '1', France: '33', Germany: '49', India: '91', Ireland: '353', Mexico: '52', 'New Zealand': '64', Turkey: '90', 'United Kingdom': '44' };
+const splitPhone = (v, country) => {
+  let code = CODES[country] || '1', d = digits(v);
+  if (v.trim()[0] === '+') { if (!d.startsWith(code)) { code = Object.values(CODES).sort((x, y) => y.length - x.length).find((x) => d.startsWith(x)); if (!code) return { code: '', nat: d }; } d = d.slice(code.length); }
+  // The 0 or 1 dialled inside a country is not part of the full number
+  return { code, nat: (code === '1' ? d.replace(/^1+/, '') : d.replace(/^0+/, '')).slice(0, code === '1' ? 10 : 15 - code.length) };
+};
+const showPhone = (code, n) => '+' + [code, n.slice(0, 3), n.slice(3, 6), n.slice(6)].filter(Boolean).join(' ');
+const phoneText = (v, country) => { if (!digits(v)) return ''; const { code, nat } = splitPhone(v, country); return code ? showPhone(code, nat) : '+' + nat; };
+const realPhone = (v, country) => splitPhone(v, country).nat ? phoneText(v, country) : '';
+const moveCode = (v, from, to) => { const p = splitPhone(v, from); return p.nat && p.code === CODES[from] ? phoneText('+' + CODES[to] + p.nat, to) : v; };
+// Correcting a digit in the middle keeps the cursor there
+const holdCaret = (k, el, v) => { if (k !== 'phone' || el.selectionStart === null || el.selectionStart >= el.value.length) return; const left = digits(el.value.slice(el.selectionStart)).length; requestAnimationFrame(() => { let i = v.length, n = 0; while (i > 0 && n < left) { i--; if (/[0-9]/.test(v[i])) n++; } el.setSelectionRange(i, i); }); };
+const tidy = (k, v, country) => k === 'phone' ? phoneText(v, country) : k === 'feet' ? digits(v) : k === 'inches' ? (+digits(v) > 11 ? '11' : digits(v)) : v;
 class Component extends DCLogic {
 // iPhone Safari only shows pressed buttons once something listens for touches
 componentDidMount() { document.addEventListener('touchstart', () => {}, { passive: true }); edgeScroll(); document.addEventListener('edge-client', () => this.setState({ told: Date.now() })); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) setTimeout(() => this.setState({ warm: true }), 250); }
