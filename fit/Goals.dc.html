@@ -196,7 +196,7 @@ leave(e, go) {
   if (p.classList.contains('out')) return;
   p.classList.add('out'); setTimeout(go, 230);
 }
-state = { seg: 0, box: null, draft: '', drag: null, edits: {} };
+state = { seg: 1, box: null, draft: '', drag: null, edits: {} };
 put(milestones) { tellApp({ milestones, goalDay: dayNow() }); }
 // Moves the row at one place to another
 reorder(from, to) { const l = clientVals().milestones.slice(); if (to < 0 || to >= l.length || to === from) return; l.splice(to, 0, l.splice(from, 1)[0]); this.put(l); }
@@ -339,7 +339,7 @@ screen() {
       fg: m.done ? '#8A8A93' : '#FFFFFF', ring: m.done ? '#30D158' : '#8A8A93', fill: m.done ? '#30D158' : 'transparent', tick: m.done ? '#06230E' : 'transparent',
       order: 'Move ' + m.text + ', ' + (i + 1) + ' of ' + list.length + '. Use the up and down arrow keys.', editLabel: 'Edit ' + m.text, doneLabel: m.text + ', done', edit: () => this.edit(m.id, m.text), flip: () => this.put(list.map((x) => x.id === m.id ? { ...x, done: !x.done } : x)),
       keys: (e) => { const n = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!n) return; e.preventDefault(); this.reorder(i, i + n); requestAnimationFrame(() => requestAnimationFrame(() => { const r = document.querySelector('[data-row="' + m.id + '"] button'); if (r) r.focus(); })); } }; }),
-    focus: options('goal', [['Improve Body Composition', 'Increase muscle tone and decrease body fat'], ['Improve Flexibility and Balance'], ['Improve General Health'], ['Improve Performance'], ['Increase Muscle Mass'], ['Increase Strength'], ['Lose Weight']]),
+    focus: options('goal', [['Lose Weight'], ['Increase Strength'], ['Improve General Health'], ['Improve Performance'], ['Increase Muscle Mass'], ['Improve Body Composition', 'Increase muscle tone and decrease body fat'], ['Improve Flexibility and Balance']]),
     levels: options('activity', [['Sedentary', 'Little or no exercise and a desk job'], ['Lightly Active', 'Light exercise 1 to 3 days per week'], ['Moderately Active', 'Moderate exercise 3 to 5 days per week'], ['Very Active', 'Hard exercise 6 to 7 days per week']]),
     dirty: s.seg === 1 && (pick.goal !== me.goal || pick.activity !== me.activity), save: () => { tellApp({ goal: pick.goal, activity: pick.activity, goalDay: dayNow() }); this.setState({ edits: {} }); },
     open: !!s.box, editing: !!s.box && s.box !== 'new', boxTitle: s.box === 'new' ? 'New Milestone' : 'Edit Milestone', saveText: s.box === 'new' ? 'Add' : 'Save', draft: s.draft, blank, saveBg: blank ? 'rgba(255,255,255,0.12)' : '#A6FF00', saveFg: blank ? '#A1A1A8' : '#101A00',
