@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add Exercises</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#000000;color-scheme:dark}
+input::placeholder{color:#A1A1A8;opacity:1}
+a{color:#A6FF00;text-decoration:none}a:hover{color:#CDFF82}
+a:focus-visible,button:focus-visible{outline:3px solid #A6FF00;outline-offset:2px}
+.ex{background:#2C2C2E url(photos/ex-sprite.jpg) 0 0/700% 600%}
+.blur{-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+.glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.09),0 4px 16px rgba(0,0,0,.35) !important}
+.tint{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(50,85,0,.3),0 3px 14px rgba(186,255,79,.14) !important}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:#2C2C2E !important}}
+button,a{transition:transform .18s ease-out,opacity .18s ease-out,background-color .25s ease-out,color .25s ease-out;-webkit-tap-highlight-color:transparent}
+button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,button){transform:scale(.94);opacity:.85}
+.track{transition:background-color .25s ease-out}.knob{transition:transform .25s cubic-bezier(.3,1.3,.6,1)}
+.enter,.push{animation:push .38s cubic-bezier(.32,.72,0,1)}.rise,.dim>section{animation:rise .38s cubic-bezier(.32,.72,0,1)}.dim{animation:fade .25s ease-out}
+.push.out{animation:pushout .24s ease-in forwards}.rise.out,.dim.out>section{animation:riseout .24s ease-in forwards}.dim.out{animation:fadeout .24s ease-in forwards}
+@keyframes alert{from{opacity:0;transform:scale(1.12)}}.alert{animation:alert .24s cubic-bezier(.2,.8,.3,1);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1),0 16px 48px rgba(0,0,0,.5)}
+@keyframes push{from{transform:translateX(100%)}}@keyframes pushout{to{transform:translateX(100%)}}
+@keyframes rise{from{transform:translateY(100%)}}@keyframes riseout{to{transform:translateY(100%)}}
+[aria-label="Show clients"]{animation:pop .18s cubic-bezier(.3,.8,.3,1);transform-origin:90% 0}@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@keyframes fade{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+[style*="overflow-y: auto"]{position:relative;overscroll-behavior:none}[style*="overflow-y: auto"]::-webkit-scrollbar{display:none}
+.ios [style*="overflow-y: auto"]{overscroll-behavior:contain}.ios [style*="overflow-y: auto"]::before{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none}
+.thumb{position:absolute;right:3px;top:0;width:3px;border-radius:2px;background:rgba(255,255,255,.5);opacity:0;transition:opacity .3s ease-out;pointer-events:none}.thumb.show{opacity:1;transition-duration:.1s}
+</style>
+</helmet>
+<div class="enter" style="position: relative; width: 100%; height: var(--h); overflow: hidden; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 22px">
+<div style="height: var(--h); box-sizing: border-box; padding: var(--top) 16px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; flex-shrink: 0"><a href="Schedule.dc.html" aria-label="{{backLabel}}" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 6px rgba(0,0,0,0.08)"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg></a><h1 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600">{{heading}}</h1><sc-if value="{{any}}" hint-placeholder-val="{{false}}"><button onClick="{{clear}}" class="glass" style="border: 0; font: inherit; cursor: pointer; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; font-weight: 600">Clear</button></sc-if></div>
+<div style="display: flex; gap: 10px; flex-shrink: 0"><label class="glass" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; background: rgba(255,255,255,0.1); color: #A1A1A8; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"></circle><path d="M16 16l4.500 4.500"></path></svg><input type="search" aria-label="Search exercises" placeholder="Search exercises" value="{{q}}" onInput="{{search}}" onChange="{{search}}" style="flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; color: #FFFFFF"></label><button onClick="{{openFilter}}" aria-label="{{filterLabel}}" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; background: {{filterBg}}; color: {{filterFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg></button></div>
+<sc-if value="{{filtered}}" hint-placeholder-val="{{false}}"><div aria-label="Filters in use" role="group" style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; flex-shrink: 0"><sc-for list="{{active}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" aria-label="{{c.remove}}" style="border: 0; font: inherit; cursor: pointer; border-radius: 22px; font-size: 15px; line-height: 20px; font-weight: 600; white-space: nowrap; flex-shrink: 0; height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; background: #212C10; color: #CDFF82">{{c.label}}<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button></sc-for></div></sc-if>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 32px">
+<div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; overflow: hidden; margin-bottom: 76px"><sc-for list="{{rows}}" as="e" hint-placeholder-count="8"><button onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="border: 0; font: inherit; cursor: pointer; width: 100%; text-align: left; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 8px 16px; background: transparent; color: #FFFFFF; border-top: {{e.line}}"><span class="ex" aria-hidden="true" style="width: 60px; height: 60px; border-radius: 14px; flex-shrink: 0; background-position: {{e.pos}}"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">{{e.name}}</span><span style="display: block; font-size: 15px; line-height: 20px; color: #A1A1A8">{{e.sub}}</span></span><sc-if value="{{adding}}" hint-placeholder-val="{{true}}"><span style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 13px; border: 2px solid {{e.ring}}; background: {{e.fill}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="14" height="11" viewBox="0 0 18 14" fill="none" stroke="{{e.tick}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.500l5 5L16 2"></path></svg></span></sc-if><sc-if value="{{browse}}" hint-placeholder-val="{{false}}"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8A8A93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg></sc-if></button></sc-for></div>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; padding: 28px 16px; text-align: center; color: #A1A1A8">Nothing matches. Try another search or filter.</div></sc-if>
+</div></div>
+<sc-if value="{{any}}" hint-placeholder-val="{{false}}"><div class="glass blur" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 62px; box-sizing: border-box; padding: 0 8px 0 22px; border-radius: 31px; background: rgba(44,44,46,0.72); border: 1px solid #48484A; box-shadow: 0 6px 24px rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: space-between"><span aria-live="polite" style="font-weight: 600">{{addLabel}}</span><button class="tint" style="border: 0; font: inherit; cursor: pointer; height: 46px; padding: 0 30px; border-radius: 23px; background: #A6FF00; color: #101A00; font-weight: 600" onClick="{{openReview}}">Next</button></div></sc-if>
+<sc-if value="{{filterOpen}}" hint-placeholder-val="{{false}}"><section aria-label="Filter exercises" class="rise" style="position: absolute; inset: 0; background: #1C1C1E; padding: var(--top) 16px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<div style="display: grid; grid-template-columns: 96px 1fr 96px; align-items: center; flex-shrink: 0"><button onClick="{{closeFilter}}" aria-label="Close filters" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; background: rgba(255,255,255,0.1); color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"></path></svg></button><h2 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600">Filter Exercises</h2><sc-if value="{{filtered}}" hint-placeholder-val="{{false}}"><button onClick="{{clearFilter}}" class="glass" style="border: 0; font: inherit; cursor: pointer; grid-column: 3; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; font-size: 15px; font-weight: 600">Clear All</button></sc-if></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 104px; display: flex; flex-direction: column; gap: 18px"><sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><div role="group" aria-label="{{g.name}}"><h3 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; padding: 0 4px 10px">{{g.name}}</h3><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="6"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="border: 0; font: inherit; cursor: pointer; border-radius: 22px; font-size: 15px; line-height: 20px; font-weight: 600; white-space: nowrap; flex-shrink: 0; height: 40px; padding: 0 14px; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for></div></div></sc-for></div>
+<button onClick="{{closeFilter}}" class="tint" style="border: 0; font: inherit; cursor: pointer; position: absolute; left: 20px; right: 20px; bottom: 28px; height: 54px; border-radius: 27px; background: #A6FF00; color: #101A00; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.5)">{{showLabel}}</button>
+</section></sc-if>
+<sc-if value="{{review}}" hint-placeholder-val="{{false}}"><section aria-label="Adding to Workout" class="push" style="position: absolute; inset: 0; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; padding: var(--top) 16px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: 100px 1fr 100px; align-items: center; flex-shrink: 0"><button onClick="{{closeReview}}" aria-label="Back" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg></button><h1 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600; white-space: nowrap">Adding to Workout</h1><span></span></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 110px; display: flex; flex-direction: column; gap: 18px">
+<div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; overflow: hidden; flex-shrink: 0"><sc-for list="{{picked}}" as="e" hint-placeholder-count="2"><button data-soon="1" style="border: 0; font: inherit; cursor: pointer; width: 100%; text-align: left; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 8px 16px; background: transparent; color: #FFFFFF; border-top: {{e.line}}"><span class="ex" aria-hidden="true" style="width: 60px; height: 60px; border-radius: 14px; flex-shrink: 0; background-position: {{e.pos}}"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">{{e.name}}</span><span style="display: block; font-size: 15px; line-height: 20px; color: #A1A1A8">{{e.detail}}</span></span><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8A8A93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg></button></sc-for></div>
+</div><div class="glass blur" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 62px; box-sizing: border-box; padding: 0 8px 0 22px; border-radius: 31px; background: rgba(44,44,46,0.72); border: 1px solid #48484A; box-shadow: 0 6px 24px rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: space-between"><span aria-live="polite" style="font-weight: 600">{{addLabel}}</span><button onClick="{{openSheet}}" class="tint" style="border: 0; font: inherit; cursor: pointer; height: 46px; padding: 0 22px; border-radius: 23px; background: #A6FF00; color: #101A00; font-weight: 600">Add to Workout</button></div></section></sc-if>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{false}}"><div class="dim" style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end"><section aria-label="Schedule workout" class="glass blur" style="width: 100%; box-sizing: border-box; background: rgba(30,30,32,0.8); border-radius: 34px 34px 44px 44px; padding: 18px 16px 36px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding-left: 4px"><div><h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Schedule Workout</h2><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">For {{me.name}}</div></div><button onClick="{{closeSheet}}" class="glass" style="border: 0; font: inherit; cursor: pointer; height: 44px; padding: 0 18px; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; font-weight: 600">Cancel</button></div>
+<div style="background: rgba(255,255,255,0.08); border-radius: 22px; overflow: hidden"><a href="JohnWorkout.dc.html" onClick="{{once}}" style="border: 0; font: inherit; cursor: pointer; width: 100%; box-sizing: border-box; text-align: left; background: transparent; display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 16px; color: #FFFFFF; border-top: 0"><span style="color: #A6FF00; display: flex"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"></rect><path d="M3.500 10h17M8 3v4M16 3v4M9 15l2.200 2.200L15 13.500"></path></svg></span><span style="flex: 1"><span style="display: block; font-weight: 600">Once</span><span style="display: block; font-size: 15px; line-height: 20px; color: #A1A1A8">{{when}}</span></span><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8A8A93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg></a><a href="ScheduleDays.dc.html" onClick="{{repeat}}" style="border: 0; font: inherit; cursor: pointer; width: 100%; box-sizing: border-box; text-align: left; background: transparent; display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 16px; color: #FFFFFF; border-top: 1px solid #48484A"><span style="color: #A6FF00; display: flex"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a7 7 0 0 1 12-4.500L19 9M19 4v5h-5M20 13a7 7 0 0 1-12 4.500L5 15M5 20v-5h5"></path></svg></span><span style="flex: 1"><span style="display: block; font-weight: 600">Repeat</span><span style="display: block; font-size: 15px; line-height: 20px; color: #A1A1A8">On the days you choose</span></span><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8A8A93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg></a></div>
+</section></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const FILTERS = [['Source', ['My Exercises','Built-In','Suspension','Olympic Lifts','Massage Gun']],
+  ['Body Region', ['Arms','Back','Biceps','Calves','Chest','Forearms','Hamstrings','Hips','Legs','Lower Body','Quadriceps','Shoulders','Total Body','Triceps','Trunk','Upper Body']],
+  ['Fitness Components', ['Balance','Bodyweight','Cardio','Core','Flexibility','Plyometric','Recovery','Resistance','Speed/Agility/Quickness']]];
+const REGIONS = {"1-Foot Speed Jumps": "Calves", "180 Jump": "Quadriceps", "2-Feet Speed Jumps": "Calves", "2-Point Bench Row": "Back", "Back Squat": "Quadriceps,Hips", "Bench Press": "Chest,Triceps", "Biceps Curl": "Biceps,Forearms", "Box Jump": "Quadriceps,Hips", "Calf Foam Roll": "Calves", "Calf Massage": "Calves", "Calf Stretch": "Calves", "Cycling": "Quadriceps", "Dead Bug": "Trunk", "Deadlift": "Hamstrings,Hips,Back", "Glute Bridge": "Hips,Trunk", "Hip Flexor Stretch": "Hips", "Jogging": "Quadriceps,Calves", "Kettlebell Swing": "Total Body,Hips,Hamstrings", "Lat Pulldown": "Back,Biceps", "Lat Stretch": "Back", "Medicine Ball Rotation": "Trunk", "Overhead Press": "Shoulders,Triceps", "Plank": "Trunk", "Power Clean": "Total Body", "Push-Up": "Chest,Triceps", "Quad Massage": "Quadriceps", "Rowing": "Total Body", "Side Plank": "Trunk", "Single-Leg Balance": "Hips,Calves", "Single-Leg Deadlift": "Hamstrings,Hips", "Single-Leg Reach": "Hips", "Sprint Intervals": "Quadriceps,Hamstrings", "Squat Jump": "Quadriceps,Hips", "Suspension Row": "Back,Biceps", "Walking Lunge": "Quadriceps,Hips"};
+const WITHIN = { Biceps: ['Arms','Upper Body'], Triceps: ['Arms','Upper Body'], Forearms: ['Arms','Upper Body'], Chest: ['Upper Body'], Back: ['Upper Body'], Shoulders: ['Upper Body'], Quadriceps: ['Legs','Lower Body'], Hamstrings: ['Legs','Lower Body'], Calves: ['Legs','Lower Body'], Hips: ['Lower Body'] };
+const SOURCES = { 'Suspension Row': 'Suspension', 'Power Clean': 'Olympic Lifts', 'Quad Massage': 'Massage Gun', 'Calf Massage': 'Massage Gun' };
+const tagsFor = (name, type, detail) => { const r = REGIONS[name].split(',');
+  return [SOURCES[name] || 'Built-In', ...r, ...r.flatMap((x) => WITHIN[x] || []), name.includes('Speed') ? 'Speed/Agility/Quickness' : { Strength: 'Resistance', Jumps: 'Plyometric' }[type] || type, ...(detail === 'Bodyweight' ? ['Bodyweight'] : [])]; };
+const edgeScroll = () => {
+  if (window.edgeBar) return;
+  const ios = CSS.supports('-webkit-touch-callout', 'none'), AREA = '[style*="overflow-y: auto"]', bars = new WeakMap(); let live = null;
+  document.documentElement.classList.toggle('ios', ios);
+  const hide = () => { if (live) { clearTimeout(live.timer); live.classList.remove('show'); live = null; } };
+  // The bar lives beside the page, not in it, so it stays put while the page moves
+  const show = (el, over) => {
+    const max = el.scrollHeight - el.clientHeight; if (max < 2) return;
+    const host = el.closest('.push,.rise,.base,.app,.layer'); if (!host) return;
+    let bar = bars.get(el);
+    if (!bar || bar.parentNode !== host) { bar = document.createElement('div'); bar.className = 'thumb'; bar.setAttribute('aria-hidden', 'true'); host.appendChild(bar); bars.set(el, bar); }
+    const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), k = b.width / host.offsetWidth || 1, st = el.scrollTop;
+    const o = over || (st < 0 ? st : st > max ? st - max : 0), pad = parseFloat(getComputedStyle(el).paddingBottom), head = el.classList.contains('pane') ? 18 : 4;
+    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.max(8, full - Math.abs(o));
+    const at = o > 0 ? track - len : o < 0 ? 0 : (track - full) * st / max;
+    bar.style.height = len + 'px'; bar.style.transform = 'translateY(' + ((a.top - b.top) / k + head + at) + 'px)';
+    if (live !== bar) { hide(); live = bar; }
+    bar.classList.add('show'); clearTimeout(bar.timer); bar.timer = setTimeout(hide, 1000);
+  };
+  window.edgeBar = { hide };
+  let last = null;
+  document.addEventListener('scroll', (e) => {
+    const el = e.target; if (!el.matches || !el.matches(AREA)) return;
+    show(el);
+    if (ios) return;
+    // A flick that runs into the end carries on a little, then comes back
+    const st = el.scrollTop, max = el.scrollHeight - el.clientHeight, now = performance.now(), v = last && last.el === el && now - last.t < 60 ? (st - last.st) / (now - last.t || 1) : 0;
+    last = { el, st, t: now };
+    if (!held && Math.abs(v) > 0.4 && (st <= 0 || st >= max - 1)) bump(el, Math.max(-34, Math.min(34, v * 14)));
+  }, true);
+  if (ios) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), rubber = (x, d) => Math.sign(x) * (1 - 1 / (Math.abs(x) * 0.55 / d + 1)) * d;
+  let held = null;
+  const kids = (el) => [...el.children].filter((c) => c.style);
+  const pull = (el, o, ms) => { kids(el).forEach((c) => { c.style.transition = ms ? 'translate ' + ms + 'ms cubic-bezier(.2,.8,.2,1)' : 'none'; c.style.translate = o ? '0 ' + -o + 'px' : ms ? '0 0' : ''; }); show(el, o); };
+  const free = (el) => { pull(el, 0, 420); clearTimeout(el.freed); el.freed = setTimeout(() => kids(el).forEach((c) => { c.style.transition = ''; c.style.translate = ''; }), 440); };
+  const bump = (el, o) => { if (calm.matches || el.bumped) return; el.bumped = true; kids(el).forEach((c) => { c.style.transition = 'translate 110ms ease-out'; c.style.translate = '0 ' + -o + 'px'; }); setTimeout(() => { free(el); el.bumped = false; }, 110); };
+  document.addEventListener('touchstart', (e) => {
+    const el = e.touches.length === 1 && e.target.closest(AREA), t = e.touches[0];
+    held = el && !e.target.closest('.bar') ? { el, x: t.clientX, y: t.clientY, from: null, o: 0, vert: null } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    const h = held; if (!h || calm.matches) return;
+    const t = e.touches[0], dy = h.y - t.clientY, el = h.el, max = el.scrollHeight - el.clientHeight;
+    if (h.vert === null) { if (Math.abs(dy) < 6 && Math.abs(t.clientX - h.x) < 6) return; h.vert = Math.abs(dy) >= Math.abs(t.clientX - h.x); }
+    if (!h.vert) { held = null; return; }
+    if (h.from === null && ((el.scrollTop <= 0 && dy < 0) || (el.scrollTop >= max - 1 && dy > 0))) { h.from = t.clientY; clearTimeout(el.freed); }
+    if (h.from === null) return;
+    if (e.cancelable) e.preventDefault();
+    const raw = h.from - t.clientY; h.o = (el.scrollTop <= 0 && raw < 0) || (el.scrollTop >= max - 1 && raw > 0) ? rubber(raw, el.clientHeight) : 0;
+    pull(el, h.o, 0);
+  }, { passive: false });
+  const end = () => { const h = held; held = null; if (h && h.from !== null) free(h.el); };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  let turn = null;
+  document.addEventListener('wheel', (e) => {
+    const el = e.target.closest(AREA); if (!el || calm.matches || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const max = el.scrollHeight - el.clientHeight; if (!((el.scrollTop <= 0 && e.deltaY < 0) || (el.scrollTop >= max - 1 && e.deltaY > 0))) return;
+    // Trackpads keep sending a fading tail after you let go; ignore it once the page has sprung back
+    if (turn && turn.el === el && turn.done) { clearTimeout(turn.quiet); turn.quiet = setTimeout(() => { turn = null; }, 140); return; }
+    if (!turn || turn.el !== el) turn = { el, sum: 0 };
+    turn.sum = Math.max(-260, Math.min(260, turn.sum + e.deltaY)); clearTimeout(el.freed); pull(el, rubber(turn.sum, el.clientHeight) * 0.5, 0);
+    const mine = turn, go = () => { if (mine.done) return; mine.done = true; free(el); mine.quiet = setTimeout(() => { if (turn === mine) turn = null; }, 140); };
+    clearTimeout(mine.stop); mine.stop = setTimeout(go, 70); if (!mine.cap) mine.cap = setTimeout(go, 260);
+  }, { passive: true });
+};
+const initialsOf = (c) => ((c.first[0] || '') + (c.last[0] || '')).toUpperCase();
+const clientVals = () => { const a = edgeApp(), c = a.clients[a.at] || { ...CLIENT, first: '', last: '', email: '' }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), noPhone: !c.phone, noSquat: !c.squat, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '' }; };
+const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
+const digits = (v) => v.replace(/\D/g, '');
+const tidy = (k, v) => k === 'phone' ? v.replace(/[^\d+() -]/g, '') : k === 'feet' ? digits(v) : k === 'inches' ? (+digits(v) > 11 ? '11' : digits(v)) : v;
+class Component extends DCLogic {
+// iPhone Safari only shows pressed buttons once something listens for touches
+componentDidMount() { document.addEventListener('touchstart', () => {}, { passive: true }); edgeScroll(); document.addEventListener('edge-client', () => this.setState({ told: Date.now() })); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) setTimeout(() => this.setState({ warm: true }), 250); }
+leave(e, go) {
+  const p = e.currentTarget.closest('.dim,.push,.rise');
+  if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  p.classList.add('out'); setTimeout(go, 230);
+}
+state = { q: '', filterOpen: false, review: false, sheet: false, on: [], sel: [] };
+renderVals() {
+  const s = this.state, q = s.q.trim().toLowerCase(), search = (e) => this.setState({ q: e.target.value });
+  const all = [['1-Foot Speed Jumps','Jumps','Diagonal'],['1-Foot Speed Jumps','Jumps','Sagittal plane'],['180 Jump','Jumps','With stabilization'],['2-Feet Speed Jumps','Jumps','Diagonal'],['2-Feet Speed Jumps','Jumps','Frontal plane'],['2-Feet Speed Jumps','Jumps','Sagittal plane'],['2-Point Bench Row','Strength','Single arm, dumbbell'],
+    ['Back Squat','Strength','Barbell'],['Bench Press','Strength','Barbell'],['Biceps Curl','Strength','Dumbbells'],['Box Jump','Jumps','With stabilization'],['Calf Foam Roll','Flexibility','Foam roller'],['Calf Massage','Recovery','Massage gun'],['Calf Stretch','Flexibility','Standing'],['Cycling','Cardio','Stationary bike'],['Dead Bug','Core','Bodyweight'],['Deadlift','Strength','Barbell'],['Glute Bridge','Core','Bodyweight'],['Hip Flexor Stretch','Flexibility','Kneeling'],['Jogging','Cardio','Treadmill'],['Kettlebell Swing','Strength','Kettlebell'],['Lat Pulldown','Strength','Cable machine'],['Lat Stretch','Flexibility','Stability ball'],['Medicine Ball Rotation','Core','Medicine ball'],['Overhead Press','Strength','Barbell'],['Plank','Core','Bodyweight'],['Power Clean','Strength','Barbell'],['Push-Up','Strength','Bodyweight'],['Quad Massage','Recovery','Massage gun'],['Rowing','Cardio','Rowing machine'],['Side Plank','Core','Bodyweight'],['Single-Leg Balance','Balance','Bodyweight'],['Single-Leg Deadlift','Balance','Dumbbell'],['Single-Leg Reach','Balance','Bodyweight'],['Sprint Intervals','Cardio','Track'],['Squat Jump','Jumps','With stabilization'],['Suspension Row','Strength','Suspension'],['Walking Lunge','Strength','Dumbbells']]
+    .map(([name, type, detail], i) => ({ id: name + detail, name, type, detail, pos: (i % 7) / 6 * 100 + '% ' + Math.floor(i / 7) / 5 * 100 + '%', tags: tagsFor(name, type, detail) }));
+  const match = (e) => FILTERS.every(([, opts]) => { const want = opts.filter((o) => s.on.includes(o)); return !want.length || want.some((o) => e.tags.includes(o)); });
+  const rows = all.filter((e) => match(e) && (e.name + ' ' + e.detail + ' ' + e.tags.join(' ')).toLowerCase().includes(q)).map((e, i) => { const on = s.sel.includes(e.id);
+    return { ...e, sub: e.detail, on, ring: on ? '#A6FF00' : '#8A8A93', fill: on ? '#A6FF00' : 'transparent', tick: on ? '#101A00' : 'transparent', line: i ? '1px solid #38383A' : '0', pick: () => this.props.browse || this.setState((p) => ({ sel: on ? p.sel.filter((x) => x !== e.id) : p.sel.concat(e.id) })) }; });
+  const n = s.sel.length, toggle = (label) => () => this.setState((p) => ({ on: p.on.includes(label) ? p.on.filter((x) => x !== label) : p.on.concat(label) }));
+  const add = (repeat) => { const got = all.filter((e) => s.sel.includes(e.id)), mins = got.reduce((t, e) => t + (e.type === 'Jumps' ? 7 : 5), 0);
+    const items = got.map((e) => [e.name + ': ' + e.detail, e.type === 'Jumps' ? '10 sets of 10, explosive tempo, 30 sec rest' : '3 sets of 10, medium tempo, 60 sec rest', e.pos]);
+    const secs = ['Warm-Up', 'Core / Balance / Plyometric', 'Speed / Agility / Quickness', 'Resistance', 'Cool-Down', 'Recovery'].map((name, i) => ({ name, time: (i ? 0 : mins) + ' min', items: i ? [] : items }));
+    document.dispatchEvent(new CustomEvent('edge-add', { detail: { repeat, work: { name: clientVals().first + '’s Workout', meta: mins + ' min', hero: 10, secs } } })); };
+  const adding = !this.props.browse;
+  return { me: clientVals(), adding, browse: !adding, heading: adding ? 'Add Exercises' : 'Exercises', backLabel: adding ? 'Back to schedule' : 'Back to libraries', when: window.edgeDay, once: () => add(false), repeat: () => add(true), sheet: s.sheet, openSheet: () => this.setState({ sheet: true }), closeSheet: (e) => this.leave(e, () => this.setState({ sheet: false })), q: s.q, search, rows, none: !rows.length, review: s.review && n > 0, openReview: () => this.setState({ review: true }), closeReview: (e) => this.leave(e, () => this.setState({ review: false })), picked: all.filter((e) => s.sel.includes(e.id)).map((e, i) => ({ ...e, line: i ? '1px solid #38383A' : '0' })),
+    filterOpen: s.filterOpen, openFilter: () => this.setState({ filterOpen: true }), closeFilter: (e) => this.leave(e, () => this.setState({ filterOpen: false })), clearFilter: () => this.setState({ on: [] }),
+    filtered: s.on.length > 0, filterLabel: s.on.length ? 'Filter exercises, ' + s.on.length + ' on' : 'Filter exercises', filterBg: s.on.length ? '#A6FF00' : 'rgba(255,255,255,0.1)', filterFg: s.on.length ? '#101A00' : '#FFFFFF',
+    active: s.on.map((label) => ({ label, remove: 'Remove ' + label + ' filter', pick: toggle(label) })), showLabel: rows.length ? 'Show ' + rows.length + (rows.length === 1 ? ' Exercise' : ' Exercises') : 'No Exercises Match',
+    groups: FILTERS.map(([name, opts]) => ({ name, opts: opts.map((label) => { const on = s.on.includes(label); return { label, on, bg: on ? '#A6FF00' : '#2C2C2E', fg: on ? '#101A00' : '#FFFFFF', pick: toggle(label) }; }) })),
+    any: n > 0, clear: () => this.setState({ sel: [] }), addLabel: n + ' Selected' };
+}
+}
+</script>
+</body>
+</html>

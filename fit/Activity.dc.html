@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Activity feed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#000000;color-scheme:dark}
+input::placeholder{color:#A1A1A8;opacity:1}
+a{color:#A6FF00;text-decoration:none}a:hover{color:#CDFF82}
+a:focus-visible,button:focus-visible{outline:3px solid #A6FF00;outline-offset:2px}
+.blur{-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+.glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.09),0 4px 16px rgba(0,0,0,.35) !important}
+.tint{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(50,85,0,.3),0 3px 14px rgba(186,255,79,.14) !important}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:#2C2C2E !important}}
+button,a{transition:transform .18s ease-out,opacity .18s ease-out,background-color .25s ease-out,color .25s ease-out;-webkit-tap-highlight-color:transparent}
+button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,button){transform:scale(.94);opacity:.85}
+.track{transition:background-color .25s ease-out}.knob{transition:transform .25s cubic-bezier(.3,1.3,.6,1)}
+.enter,.push{animation:push .38s cubic-bezier(.32,.72,0,1)}.rise,.dim>section{animation:rise .38s cubic-bezier(.32,.72,0,1)}.dim{animation:fade .25s ease-out}
+.push.out{animation:pushout .24s ease-in forwards}.rise.out,.dim.out>section{animation:riseout .24s ease-in forwards}.dim.out{animation:fadeout .24s ease-in forwards}
+@keyframes alert{from{opacity:0;transform:scale(1.12)}}.alert{animation:alert .24s cubic-bezier(.2,.8,.3,1);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1),0 16px 48px rgba(0,0,0,.5)}
+@keyframes push{from{transform:translateX(100%)}}@keyframes pushout{to{transform:translateX(100%)}}
+@keyframes rise{from{transform:translateY(100%)}}@keyframes riseout{to{transform:translateY(100%)}}
+[aria-label="Show clients"]{animation:pop .18s cubic-bezier(.3,.8,.3,1);transform-origin:90% 0}@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@keyframes fade{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+[style*="overflow-y: auto"]{position:relative;overscroll-behavior:none}[style*="overflow-y: auto"]::-webkit-scrollbar{display:none}
+.ios [style*="overflow-y: auto"]{overscroll-behavior:contain}.ios [style*="overflow-y: auto"]::before{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none}
+.thumb{position:absolute;right:3px;top:0;width:3px;border-radius:2px;background:rgba(255,255,255,.5);opacity:0;transition:opacity .3s ease-out;pointer-events:none}.thumb.show{opacity:1;transition-duration:.1s}
+</style>
+</helmet>
+<div class="enter" style="position: relative; width: 100%; height: var(--h); overflow: hidden; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 22px">
+<div style="height: var(--h); box-sizing: border-box; padding: var(--top) 16px 0; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: 76px 1fr 76px; align-items: center"><a href="Home.dc.html" aria-label="Back to clients" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 6px rgba(0,0,0,0.08)"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg></a><h1 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600">Activity Feed</h1><span></span></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column"><div style="flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 28px 92px"><span style="color: #8A8A93"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"></path></svg></span><h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; padding-top: 12px">No Workout Activity Yet</h2><div style="font-size: 15px; line-height: 20px; color: #A1A1A8; padding-top: 4px">When clients do their workouts, their feedback and any changes they make show up here.</div></div></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const edgeScroll = () => {
+  if (window.edgeBar) return;
+  const ios = CSS.supports('-webkit-touch-callout', 'none'), AREA = '[style*="overflow-y: auto"]', bars = new WeakMap(); let live = null;
+  document.documentElement.classList.toggle('ios', ios);
+  const hide = () => { if (live) { clearTimeout(live.timer); live.classList.remove('show'); live = null; } };
+  // The bar lives beside the page, not in it, so it stays put while the page moves
+  const show = (el, over) => {
+    const max = el.scrollHeight - el.clientHeight; if (max < 2) return;
+    const host = el.closest('.push,.rise,.base,.app,.layer'); if (!host) return;
+    let bar = bars.get(el);
+    if (!bar || bar.parentNode !== host) { bar = document.createElement('div'); bar.className = 'thumb'; bar.setAttribute('aria-hidden', 'true'); host.appendChild(bar); bars.set(el, bar); }
+    const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), k = b.width / host.offsetWidth || 1, st = el.scrollTop;
+    const o = over || (st < 0 ? st : st > max ? st - max : 0), pad = parseFloat(getComputedStyle(el).paddingBottom), head = el.classList.contains('pane') ? 18 : 4;
+    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.max(8, full - Math.abs(o));
+    const at = o > 0 ? track - len : o < 0 ? 0 : (track - full) * st / max;
+    bar.style.height = len + 'px'; bar.style.transform = 'translateY(' + ((a.top - b.top) / k + head + at) + 'px)';
+    if (live !== bar) { hide(); live = bar; }
+    bar.classList.add('show'); clearTimeout(bar.timer); bar.timer = setTimeout(hide, 1000);
+  };
+  window.edgeBar = { hide };
+  let last = null;
+  document.addEventListener('scroll', (e) => {
+    const el = e.target; if (!el.matches || !el.matches(AREA)) return;
+    show(el);
+    if (ios) return;
+    // A flick that runs into the end carries on a little, then comes back
+    const st = el.scrollTop, max = el.scrollHeight - el.clientHeight, now = performance.now(), v = last && last.el === el && now - last.t < 60 ? (st - last.st) / (now - last.t || 1) : 0;
+    last = { el, st, t: now };
+    if (!held && Math.abs(v) > 0.4 && (st <= 0 || st >= max - 1)) bump(el, Math.max(-34, Math.min(34, v * 14)));
+  }, true);
+  if (ios) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), rubber = (x, d) => Math.sign(x) * (1 - 1 / (Math.abs(x) * 0.55 / d + 1)) * d;
+  let held = null;
+  const kids = (el) => [...el.children].filter((c) => c.style);
+  const pull = (el, o, ms) => { kids(el).forEach((c) => { c.style.transition = ms ? 'translate ' + ms + 'ms cubic-bezier(.2,.8,.2,1)' : 'none'; c.style.translate = o ? '0 ' + -o + 'px' : ms ? '0 0' : ''; }); show(el, o); };
+  const free = (el) => { pull(el, 0, 420); clearTimeout(el.freed); el.freed = setTimeout(() => kids(el).forEach((c) => { c.style.transition = ''; c.style.translate = ''; }), 440); };
+  const bump = (el, o) => { if (calm.matches || el.bumped) return; el.bumped = true; kids(el).forEach((c) => { c.style.transition = 'translate 110ms ease-out'; c.style.translate = '0 ' + -o + 'px'; }); setTimeout(() => { free(el); el.bumped = false; }, 110); };
+  document.addEventListener('touchstart', (e) => {
+    const el = e.touches.length === 1 && e.target.closest(AREA), t = e.touches[0];
+    held = el && !e.target.closest('.bar') ? { el, x: t.clientX, y: t.clientY, from: null, o: 0, vert: null } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    const h = held; if (!h || calm.matches) return;
+    const t = e.touches[0], dy = h.y - t.clientY, el = h.el, max = el.scrollHeight - el.clientHeight;
+    if (h.vert === null) { if (Math.abs(dy) < 6 && Math.abs(t.clientX - h.x) < 6) return; h.vert = Math.abs(dy) >= Math.abs(t.clientX - h.x); }
+    if (!h.vert) { held = null; return; }
+    if (h.from === null && ((el.scrollTop <= 0 && dy < 0) || (el.scrollTop >= max - 1 && dy > 0))) { h.from = t.clientY; clearTimeout(el.freed); }
+    if (h.from === null) return;
+    if (e.cancelable) e.preventDefault();
+    const raw = h.from - t.clientY; h.o = (el.scrollTop <= 0 && raw < 0) || (el.scrollTop >= max - 1 && raw > 0) ? rubber(raw, el.clientHeight) : 0;
+    pull(el, h.o, 0);
+  }, { passive: false });
+  const end = () => { const h = held; held = null; if (h && h.from !== null) free(h.el); };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  let turn = null;
+  document.addEventListener('wheel', (e) => {
+    const el = e.target.closest(AREA); if (!el || calm.matches || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const max = el.scrollHeight - el.clientHeight; if (!((el.scrollTop <= 0 && e.deltaY < 0) || (el.scrollTop >= max - 1 && e.deltaY > 0))) return;
+    // Trackpads keep sending a fading tail after you let go; ignore it once the page has sprung back
+    if (turn && turn.el === el && turn.done) { clearTimeout(turn.quiet); turn.quiet = setTimeout(() => { turn = null; }, 140); return; }
+    if (!turn || turn.el !== el) turn = { el, sum: 0 };
+    turn.sum = Math.max(-260, Math.min(260, turn.sum + e.deltaY)); clearTimeout(el.freed); pull(el, rubber(turn.sum, el.clientHeight) * 0.5, 0);
+    const mine = turn, go = () => { if (mine.done) return; mine.done = true; free(el); mine.quiet = setTimeout(() => { if (turn === mine) turn = null; }, 140); };
+    clearTimeout(mine.stop); mine.stop = setTimeout(go, 70); if (!mine.cap) mine.cap = setTimeout(go, 260);
+  }, { passive: true });
+};
+const initialsOf = (c) => ((c.first[0] || '') + (c.last[0] || '')).toUpperCase();
+const clientVals = () => { const a = edgeApp(), c = a.clients[a.at] || { ...CLIENT, first: '', last: '', email: '' }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), noPhone: !c.phone, noSquat: !c.squat, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '' }; };
+const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
+const digits = (v) => v.replace(/\D/g, '');
+const tidy = (k, v) => k === 'phone' ? v.replace(/[^\d+() -]/g, '') : k === 'feet' ? digits(v) : k === 'inches' ? (+digits(v) > 11 ? '11' : digits(v)) : v;
+class Component extends DCLogic {
+// iPhone Safari only shows pressed buttons once something listens for touches
+componentDidMount() { document.addEventListener('touchstart', () => {}, { passive: true }); edgeScroll(); document.addEventListener('edge-client', () => this.setState({ told: Date.now() })); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) setTimeout(() => this.setState({ warm: true }), 250); }
+leave(e, go) {
+  const p = e.currentTarget.closest('.dim,.push,.rise');
+  if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  p.classList.add('out'); setTimeout(go, 230);
+}
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

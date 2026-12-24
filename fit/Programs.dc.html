@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose Program</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#000000;color-scheme:dark}
+input::placeholder{color:#A1A1A8;opacity:1}
+a{color:#A6FF00;text-decoration:none}a:hover{color:#CDFF82}
+a:focus-visible,button:focus-visible{outline:3px solid #A6FF00;outline-offset:2px}
+.shot{background:#2C2C2E url(photos/w-sprite.jpg) 0 0/500% 500%}
+.hero{background-color:#2C2C2E;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.h5{background-image:url(photos/hero5.jpg)}.h6{background-image:url(photos/hero6.jpg)}.h7{background-image:url(photos/hero7.jpg)}.h8{background-image:url(photos/hero8.jpg)}.h9{background-image:url(photos/hero9.jpg)}.h10{background-image:url(photos/hero10.jpg)}.h11{background-image:url(photos/hero11.jpg)}.h12{background-image:url(photos/hero12.jpg)}.h13{background-image:url(photos/hero13.jpg)}.h14{background-image:url(photos/hero14.jpg)}.h15{background-image:url(photos/hero15.jpg)}.h16{background-image:url(photos/hero16.jpg)}.h17{background-image:url(photos/hero17.jpg)}.h18{background-image:url(photos/hero18.jpg)}.h19{background-image:url(photos/hero19.jpg)}.h20{background-image:url(photos/hero20.jpg)}
+.glassy{contain:layout style}.lens,.pill{--l:0;--r:0;--g:0px;transition:background-color .2s ease-out,opacity .2s ease-out}
+.lens{background:#0E0F0D;clip-path:inset(calc(var(--o) - var(--g)) calc(var(--o) + (var(--n) - 1 - var(--r))*(100% - 2*var(--o))/var(--n) - 1.4*var(--g)) calc(var(--o) - var(--g)) calc(var(--o) + var(--l)*(100% - 2*var(--o))/var(--n) - 1.4*var(--g)) round 40px)}.lift>.glassy>.lens{background:#2B2C2B}
+.pill{left:calc(var(--o) + var(--l)*(100% - 2*var(--o))/var(--n) - 1.4*var(--g));right:calc(var(--o) + (var(--n) - 1 - var(--r))*(100% - 2*var(--o))/var(--n) - 1.4*var(--g));top:calc(var(--o) - var(--g));bottom:calc(var(--o) - var(--g));border-radius:40px;opacity:0;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,255,255,.16),inset 3px 0 4px -3px rgba(255,90,120,.6),inset -3px 0 4px -3px rgba(90,205,255,.7),0 3px 10px rgba(0,0,0,.3)}
+.lift>.glassy>.pill{opacity:1}.lens>span{transition:transform .2s ease-out}.lift>.glassy>.lens>span{transform:scale(1.09)}
+.bar{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.14),0 4px 16px rgba(0,0,0,.35) !important}.bar{transition:transform .22s ease-out}.bar.lift{transform:scale(1.018)}.bar>button:active{opacity:1}
+[data-tab="1"]>.bar>.glassy>*,[data-main="1"]>.bar>.glassy>*{--l:1;--r:1}[data-tab="2"]>.bar>.glassy>*,[data-main="2"]>.bar>.glassy>*{--l:2;--r:2}[data-main="3"]>.bar>.glassy>*{--l:3;--r:3}
+[data-main="0"]>.spot,[data-main]:not([data-main="0"])>.tabs{display:none !important}
+[data-tab="1"]>.pager{transform:translateX(-100%)}[data-tab="2"]>.pager{transform:translateX(-200%)}
+.pager{will-change:transform;transition:transform .24s cubic-bezier(.25,.8,.3,1)}
+.tabs,.pane,[style*="overflow-y: auto"]{touch-action:pan-y}.bar{touch-action:none;-webkit-user-select:none;user-select:none}[style*="overflow-x: auto"]{touch-action:pan-x pan-y}.tabs a{-webkit-user-drag:none}
+.pane.under{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
+.tabs.drag{-webkit-user-select:none;user-select:none}.tabs.drag>.pager{transition:none}
+.blur{-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+.glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.09),0 4px 16px rgba(0,0,0,.35) !important}
+.tint{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(50,85,0,.3),0 3px 14px rgba(186,255,79,.14) !important}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:#2C2C2E !important}}
+button,a{transition:transform .18s ease-out,opacity .18s ease-out,background-color .25s ease-out,color .25s ease-out;-webkit-tap-highlight-color:transparent}
+button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,button){transform:scale(.94);opacity:.85}
+.track{transition:background-color .25s ease-out}.knob{transition:transform .25s cubic-bezier(.3,1.3,.6,1)}
+.enter,.push{animation:push .38s cubic-bezier(.32,.72,0,1)}.rise,.dim>section{animation:rise .38s cubic-bezier(.32,.72,0,1)}.dim{animation:fade .25s ease-out}
+.push.out{animation:pushout .24s ease-in forwards}.rise.out,.dim.out>section{animation:riseout .24s ease-in forwards}.dim.out{animation:fadeout .24s ease-in forwards}
+@keyframes alert{from{opacity:0;transform:scale(1.12)}}.alert{animation:alert .24s cubic-bezier(.2,.8,.3,1);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1),0 16px 48px rgba(0,0,0,.5)}
+@keyframes push{from{transform:translateX(100%)}}@keyframes pushout{to{transform:translateX(100%)}}
+@keyframes rise{from{transform:translateY(100%)}}@keyframes riseout{to{transform:translateY(100%)}}
+[aria-label="Show clients"]{animation:pop .18s cubic-bezier(.3,.8,.3,1);transform-origin:90% 0}@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@keyframes fade{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+[style*="overflow-y: auto"]{position:relative;overscroll-behavior:none}[style*="overflow-y: auto"]::-webkit-scrollbar{display:none}
+.ios [style*="overflow-y: auto"]{overscroll-behavior:contain}.ios [style*="overflow-y: auto"]::before{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none}
+.thumb{position:absolute;right:3px;top:0;width:3px;border-radius:2px;background:rgba(255,255,255,.5);opacity:0;transition:opacity .3s ease-out;pointer-events:none}.thumb.show{opacity:1;transition-duration:.1s}
+</style>
+</helmet>
+<div class="enter" style="position: relative; width: 100%; height: var(--h); overflow: hidden; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 22px">
+<div class="tabs" data-tab="{{tab}}" data-n="2" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" onClickCapture="{{tapGuard}}" onScrollCapture="{{scrolled}}" style="height: var(--h); box-sizing: border-box; padding: var(--top) 16px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; flex-shrink: 0"><a href="Schedule.dc.html" aria-label="{{backLabel}}" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 6px rgba(0,0,0,0.08)"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg></a><h1 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600">{{heading}}</h1><span></span></div>
+<div role="group" aria-label="Library" class="glass bar" style="--n: 2; --o: 12px; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px; border-radius: 22px; background: rgba(255,255,255,0.1); flex-shrink: 0"><button onClick="{{tab0}}" aria-pressed="{{cur0}}" style="border: 0; padding: 0; font: inherit; cursor: pointer; color: #FFFFFF; background: transparent; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Ready-Made</button><button onClick="{{tab1}}" aria-pressed="{{cur1}}" style="border: 0; padding: 0; font: inherit; cursor: pointer; color: #FFFFFF; background: transparent; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">My Programs</button><div class="glassy" aria-hidden="true" style="position: absolute; inset: -10px; pointer-events: none"><div class="lens" style="position: absolute; inset: 0; box-sizing: border-box; padding: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); color: #A6FF00"><span style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Ready-Made</span><span style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">My Programs</span></div><div class="pill" style="position: absolute"></div></div></div>
+<label class="glass" style="display: flex; align-items: center; gap: 8px; height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 22px; background: rgba(255,255,255,0.1); color: #A1A1A8; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"></circle><path d="M16 16l4.500 4.500"></path></svg><input type="search" aria-label="Search programs" placeholder="Search programs" value="{{q}}" onInput="{{search}}" onChange="{{search}}" style="flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; color: #FFFFFF"></label>
+<div class="pager" style="flex: 1; min-height: 0; margin: -14px -16px 0; display: flex">
+<div class="pane" style="flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{yes}}" hint-placeholder-val="{{true}}"><div role="group" aria-label="Program category" style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; flex-shrink: 0"><sc-for list="{{chips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="border: 0; font: inherit; cursor: pointer; height: 44px; padding: 0 16px; border-radius: 22px; white-space: nowrap; flex-shrink: 0; font-size: 15px; font-weight: 600; color: {{c.fg}}; background: {{c.bg}}">{{c.label}}</button></sc-for></div></sc-if>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 32px">
+<sc-if value="{{some}}" hint-placeholder-val="{{true}}"><div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; overflow: hidden"><sc-for list="{{rows}}" as="g" hint-placeholder-count="8"><div style="border-top: {{g.line}}"><button onClick="{{g.pick}}" aria-expanded="{{g.open}}" style="border: 0; font: inherit; cursor: pointer; width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 16px; background: transparent; color: #FFFFFF"><span class="shot" aria-hidden="true" style="width: 76px; height: 57px; border-radius: 12px; flex-shrink: 0; background-position: {{g.pos}}"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">{{g.name}}</span><span style="display: block; font-size: 15px; line-height: 20px; color: #A1A1A8">{{g.sub}}</span></span><span style="display: flex; width: 14px; justify-content: center; transform: {{g.turn}}"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8A8A93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg></span></button>
+<sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="background: #262628"><sc-for list="{{g.kids}}" as="k" hint-placeholder-count="3"><button onClick="{{k.pick}}" style="border: 0; font: inherit; cursor: pointer; width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px 8px 32px; background: transparent; color: #FFFFFF; border-top: 1px solid #38383A"><span style="flex: 1"><span style="display: block">{{k.name}}</span><span style="display: block; font-size: 15px; line-height: 20px; color: #A1A1A8">{{k.sub}}</span></span><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8A8A93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg></button></sc-for></div></sc-if></div></sc-for></div></sc-if>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; padding: 28px 16px; text-align: center; color: #A1A1A8">Nothing matches. Try another search or filter.</div></sc-if></div></div>
+<div class="pane" style="flex: 0 0 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 110px 24px 0; text-align: center"><h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">No Programs Yet</h2><div style="font-size: 15px; line-height: 20px; color: #A1A1A8; margin-top: 4px">Build one from your own workouts.</div><button data-soon="1" class="tint" style="border: 0; font: inherit; cursor: pointer; height: 50px; padding: 0 28px; margin-top: 20px; border-radius: 25px; background: #A6FF00; color: #101A00; font-weight: 600">New Program</button></div>
+</div>
+</div></div>
+
+
+
+<sc-if value="{{preview}}" hint-placeholder-val="{{false}}"><section aria-label="Program Preview" class="push" style="position: absolute; inset: 0; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; padding: var(--top) 16px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: 100px 1fr 100px; align-items: center; flex-shrink: 0"><button onClick="{{close}}" aria-label="Back" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg></button><h1 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600; white-space: nowrap">Program Preview</h1><sc-if value="{{adding}}" hint-placeholder-val="{{true}}"><button data-soon="1"  class="tint" style="border: 0; font: inherit; cursor: pointer; height: 44px; border-radius: 22px; background: #A6FF00; color: #101A00; font-weight: 600">Schedule</button></sc-if></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 32px; display: flex; flex-direction: column; gap: 18px">
+<div class="{{cur.hero}}" aria-hidden="true" style="height: 188px; border-radius: 26px; flex-shrink: 0"></div>
+<div style="padding: 0 4px; flex-shrink: 0"><h2 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.3px">{{cur.name}}</h2><div style="font-size: 15px; line-height: 20px; color: #A1A1A8; padding-top: 4px">{{cur.sub}}</div></div><div style="font-size: 15px; line-height: 20px; color: #A1A1A8; padding: 0 4px; margin-top: -10px; flex-shrink: 0">You can customize it once it’s scheduled.</div><sc-if value="{{adding}}" hint-placeholder-val="{{true}}"><button role="switch" aria-checked="{{fix}}" onClick="{{flipFix}}" style="border: 0; font: inherit; cursor: pointer; background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; width: 100%; text-align: left; color: #FFFFFF; padding: 14px 16px; display: flex; align-items: center; gap: 16px; flex-shrink: 0"><span style="flex: 1"><span style="display: block; font-weight: 600">Corrective Exercises</span><span style="display: block; font-size: 15px; line-height: 20px; color: #A1A1A8">Add fixes from {{me.first}}’s last overhead squat assessment.</span></span><span class="track" style="width: 63px; height: 28px; box-sizing: border-box; padding: 2px; border-radius: 14px; background: {{fixBg}}; display: flex; flex-shrink: 0"><span class="knob" style="transform: translateX({{fixSide}}); width: 38px; height: 24px; border-radius: 12px; background: #FFFFFF"></span></span></button></sc-if><section style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0"><h3 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; padding: 0 4px">Workouts</h3><div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; overflow: hidden"><sc-for list="{{plan}}" as="p" hint-placeholder-count="3"><button onClick="{{p.pick}}" style="border: 0; font: inherit; cursor: pointer; width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 16px; background: transparent; color: #FFFFFF; border-top: {{p.line}}"><span style="flex: 1"><span style="display: block; font-weight: 600">{{p.name}}</span><span style="display: block; font-size: 15px; line-height: 20px; color: #A1A1A8">{{p.sub}}</span></span><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8A8A93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg></button></sc-for></div></section>
+</div></section></sc-if>
+<sc-if value="{{inside}}" hint-placeholder-val="{{false}}"><section aria-label="Workout Preview" class="push" style="position: absolute; inset: 0; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; padding: var(--top) 16px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: 100px 1fr 100px; align-items: center; flex-shrink: 0"><button onClick="{{closeDay}}" aria-label="Back" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg></button><h1 style="margin: 0; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600; white-space: nowrap">Workout Preview</h1><button onClick="{{closeDay}}" class="tint" style="border: 0; font: inherit; cursor: pointer; height: 44px; border-radius: 22px; background: #A6FF00; color: #101A00; font-weight: 600">Done</button></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 32px; display: flex; flex-direction: column; gap: 18px">
+<div class="{{cur.hero}}" aria-hidden="true" style="height: 188px; border-radius: 26px; flex-shrink: 0"></div>
+<div style="padding: 0 4px; flex-shrink: 0"><h2 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.3px">{{day.name}}</h2><div style="font-size: 15px; line-height: 20px; color: #A1A1A8; padding-top: 4px">{{day.sub}}</div></div><div style="font-size: 15px; line-height: 20px; color: #A1A1A8; padding: 0 4px; margin-top: -10px; flex-shrink: 0">You can customize it once it’s scheduled.</div><sc-for list="{{secs}}" as="x" hint-placeholder-count="2"><section style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0"><div style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px"><h3 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; flex: 1">{{x.name}}</h3><span style="font-size: 15px; line-height: 20px; color: #A1A1A8">{{x.time}}</span><button data-soon="1" aria-label="{{x.addLabel}}" class="glass" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #212C10; color: #A6FF00"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<div style="background: linear-gradient(205deg, #28282B, #1C1C1E 60%); border-radius: 26px; overflow: hidden"><sc-for list="{{x.items}}" as="m" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 14px; min-height: 64px; box-sizing: border-box; padding: 9px 16px; border-top: {{m.line}}"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="#8A8A93" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 2h16M1 8h16"></path></svg><div style="flex: 1; min-width: 0"><div style="font-weight: 600">{{m.name}}</div><div style="font-size: 15px; line-height: 20px; color: #A1A1A8">{{m.how}}</div></div><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8A8A93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg></div></sc-for></div></section></sc-for>
+</div></section></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const SECTIONS = [{"name": "Warm-Up", "time": "7 min", "items": [["SMR Calves", "1 set, 30 sec, slow tempo"], ["SMR Lateral Thigh", "1 set, 30 sec, slow tempo"], ["SMR Latissimus Dorsi", "1 set, 30 sec, slow tempo"], ["SMR Tensor Fascia Latae", "1 set, 30 sec, slow tempo"], ["SMR Thoracic Spine", "1 set, 30 sec, slow tempo"], ["Static Latissimus Dorsi Ball Stretch", "1 set, 30 sec, slow tempo, each side"], ["Static Pectoral Ball Stretch", "1 set, 30 sec, slow tempo, alternating"], ["Static Standing Hip Flexor Stretch", "1 set, 30 sec, each side"], ["Static Standing Adductor Stretch", "1 set, 30 sec, slow tempo"], ["Static Supine Piriformis Stretch", "1 set, 30 sec, slow tempo, each side"]]}, {"name": "Core / Balance / Plyometric", "time": "5 min", "items": [["Plank", "2 sets, 30 sec"], ["Single-Leg Balance", "2 sets of 8, each side"], ["Squat Jump with Stabilization", "2 sets of 5, slow tempo"]]}];
+const secs = SECTIONS.map((x) => ({ ...x, addLabel: 'Add to ' + x.name, items: x.items.map(([name, how], i) => ({ name, how, line: i ? '1px solid #38383A' : '0' })) }));
+const LEVELS = { 'No-Equipment Balance': [['No-Equipment Level 1','18 exercises, 28 min'],['No-Equipment Level 2','18 exercises, 34 min'],['No-Equipment Level 3','17 exercises, 28 min']] };
+const edgeScroll = () => {
+  if (window.edgeBar) return;
+  const ios = CSS.supports('-webkit-touch-callout', 'none'), AREA = '[style*="overflow-y: auto"]', bars = new WeakMap(); let live = null;
+  document.documentElement.classList.toggle('ios', ios);
+  const hide = () => { if (live) { clearTimeout(live.timer); live.classList.remove('show'); live = null; } };
+  // The bar lives beside the page, not in it, so it stays put while the page moves
+  const show = (el, over) => {
+    const max = el.scrollHeight - el.clientHeight; if (max < 2) return;
+    const host = el.closest('.push,.rise,.base,.app,.layer'); if (!host) return;
+    let bar = bars.get(el);
+    if (!bar || bar.parentNode !== host) { bar = document.createElement('div'); bar.className = 'thumb'; bar.setAttribute('aria-hidden', 'true'); host.appendChild(bar); bars.set(el, bar); }
+    const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), k = b.width / host.offsetWidth || 1, st = el.scrollTop;
+    const o = over || (st < 0 ? st : st > max ? st - max : 0), pad = parseFloat(getComputedStyle(el).paddingBottom), head = el.classList.contains('pane') ? 18 : 4;
+    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.max(8, full - Math.abs(o));
+    const at = o > 0 ? track - len : o < 0 ? 0 : (track - full) * st / max;
+    bar.style.height = len + 'px'; bar.style.transform = 'translateY(' + ((a.top - b.top) / k + head + at) + 'px)';
+    if (live !== bar) { hide(); live = bar; }
+    bar.classList.add('show'); clearTimeout(bar.timer); bar.timer = setTimeout(hide, 1000);
+  };
+  window.edgeBar = { hide };
+  let last = null;
+  document.addEventListener('scroll', (e) => {
+    const el = e.target; if (!el.matches || !el.matches(AREA)) return;
+    show(el);
+    if (ios) return;
+    // A flick that runs into the end carries on a little, then comes back
+    const st = el.scrollTop, max = el.scrollHeight - el.clientHeight, now = performance.now(), v = last && last.el === el && now - last.t < 60 ? (st - last.st) / (now - last.t || 1) : 0;
+    last = { el, st, t: now };
+    if (!held && Math.abs(v) > 0.4 && (st <= 0 || st >= max - 1)) bump(el, Math.max(-34, Math.min(34, v * 14)));
+  }, true);
+  if (ios) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), rubber = (x, d) => Math.sign(x) * (1 - 1 / (Math.abs(x) * 0.55 / d + 1)) * d;
+  let held = null;
+  const kids = (el) => [...el.children].filter((c) => c.style);
+  const pull = (el, o, ms) => { kids(el).forEach((c) => { c.style.transition = ms ? 'translate ' + ms + 'ms cubic-bezier(.2,.8,.2,1)' : 'none'; c.style.translate = o ? '0 ' + -o + 'px' : ms ? '0 0' : ''; }); show(el, o); };
+  const free = (el) => { pull(el, 0, 420); clearTimeout(el.freed); el.freed = setTimeout(() => kids(el).forEach((c) => { c.style.transition = ''; c.style.translate = ''; }), 440); };
+  const bump = (el, o) => { if (calm.matches || el.bumped) return; el.bumped = true; kids(el).forEach((c) => { c.style.transition = 'translate 110ms ease-out'; c.style.translate = '0 ' + -o + 'px'; }); setTimeout(() => { free(el); el.bumped = false; }, 110); };
+  document.addEventListener('touchstart', (e) => {
+    const el = e.touches.length === 1 && e.target.closest(AREA), t = e.touches[0];
+    held = el && !e.target.closest('.bar') ? { el, x: t.clientX, y: t.clientY, from: null, o: 0, vert: null } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    const h = held; if (!h || calm.matches) return;
+    const t = e.touches[0], dy = h.y - t.clientY, el = h.el, max = el.scrollHeight - el.clientHeight;
+    if (h.vert === null) { if (Math.abs(dy) < 6 && Math.abs(t.clientX - h.x) < 6) return; h.vert = Math.abs(dy) >= Math.abs(t.clientX - h.x); }
+    if (!h.vert) { held = null; return; }
+    if (h.from === null && ((el.scrollTop <= 0 && dy < 0) || (el.scrollTop >= max - 1 && dy > 0))) { h.from = t.clientY; clearTimeout(el.freed); }
+    if (h.from === null) return;
+    if (e.cancelable) e.preventDefault();
+    const raw = h.from - t.clientY; h.o = (el.scrollTop <= 0 && raw < 0) || (el.scrollTop >= max - 1 && raw > 0) ? rubber(raw, el.clientHeight) : 0;
+    pull(el, h.o, 0);
+  }, { passive: false });
+  const end = () => { const h = held; held = null; if (h && h.from !== null) free(h.el); };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  let turn = null;
+  document.addEventListener('wheel', (e) => {
+    const el = e.target.closest(AREA); if (!el || calm.matches || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const max = el.scrollHeight - el.clientHeight; if (!((el.scrollTop <= 0 && e.deltaY < 0) || (el.scrollTop >= max - 1 && e.deltaY > 0))) return;
+    // Trackpads keep sending a fading tail after you let go; ignore it once the page has sprung back
+    if (turn && turn.el === el && turn.done) { clearTimeout(turn.quiet); turn.quiet = setTimeout(() => { turn = null; }, 140); return; }
+    if (!turn || turn.el !== el) turn = { el, sum: 0 };
+    turn.sum = Math.max(-260, Math.min(260, turn.sum + e.deltaY)); clearTimeout(el.freed); pull(el, rubber(turn.sum, el.clientHeight) * 0.5, 0);
+    const mine = turn, go = () => { if (mine.done) return; mine.done = true; free(el); mine.quiet = setTimeout(() => { if (turn === mine) turn = null; }, 140); };
+    clearTimeout(mine.stop); mine.stop = setTimeout(go, 70); if (!mine.cap) mine.cap = setTimeout(go, 260);
+  }, { passive: true });
+};
+const initialsOf = (c) => ((c.first[0] || '') + (c.last[0] || '')).toUpperCase();
+const clientVals = () => { const a = edgeApp(), c = a.clients[a.at] || { ...CLIENT, first: '', last: '', email: '' }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), noPhone: !c.phone, noSquat: !c.squat, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '' }; };
+const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
+const digits = (v) => v.replace(/\D/g, '');
+const tidy = (k, v) => k === 'phone' ? v.replace(/[^\d+() -]/g, '') : k === 'feet' ? digits(v) : k === 'inches' ? (+digits(v) > 11 ? '11' : digits(v)) : v;
+class Component extends DCLogic {
+// iPhone Safari only shows pressed buttons once something listens for touches
+componentDidMount() { document.addEventListener('touchstart', () => {}, { passive: true }); edgeScroll(); document.addEventListener('edge-client', () => this.setState({ told: Date.now() })); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) setTimeout(() => this.setState({ warm: true }), 250); }
+leave(e, go) {
+  const p = e.currentTarget.closest('.dim,.push,.rise');
+  if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  p.classList.add('out'); setTimeout(go, 230);
+}
+state = { q: '', seg: 0, goals: [], sel: null, inner: null, fix: false, open: 'Starter Strength' };
+sync() { document.querySelectorAll('.pager').forEach((p) => [...p.children].forEach((c, i) => { c.inert = String(i) !== p.parentElement.dataset.tab; })); }
+componentDidUpdate() { this.sync(); }
+// The glass is drawn by hand each frame: l and r are its two edges in tabs, g is how far it has lifted in px
+glide(bar, to, ms) {
+  let k = bar.k;
+  if (!k) {
+    const [lens, pill] = bar.querySelectorAll('.lens,.pill'), c = getComputedStyle(lens), at = +c.getPropertyValue('--l'), n = +c.getPropertyValue('--n'), o = parseFloat(c.getPropertyValue('--o'));
+    k = bar.k = { lens, pill, n, o, w: lens.offsetWidth, on: false, v: { l: at, r: at, g: 0 }, move: {} };
+  }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, now = performance.now();
+  for (const x in to) k.move[x] = { a: k.v[x], b: to[x], t: now, d: calm ? 0 : ms[x] };
+  const draw = () => {
+    const v = k.v, one = (k.w - 2 * k.o) / k.n, x = k.o + v.l * one - 1.4 * v.g, wide = (v.r - v.l + 1) * one + 2.8 * v.g, y = k.o - v.g;
+    k.lens.style.clipPath = 'inset(' + y + 'px ' + (k.w - x - wide) + 'px ' + y + 'px ' + x + 'px round 40px)';
+    k.pill.style.cssText = 'position: absolute; right: auto; left: 0; top: ' + y + 'px; bottom: ' + y + 'px; width: ' + wide + 'px; transform: translateX(' + x + 'px)';
+  };
+  const step = () => {
+    const t = performance.now(); let busy = false;
+    for (const x in k.move) {
+      const m = k.move[x], p = m.d ? Math.min(1, (t - m.t) / m.d) : 1, q = 1 - p;
+      // The trailing edge starts slow and runs slightly past, which gives the stretch and the squeeze
+      k.v[x] = m.a + (m.b - m.a) * (m.d === 240 ? 1 - q * q * (1 + 1.9 * p - 2.6 * p * p * q) : 1 - q * q * q);
+      if (p < 1) busy = true; else { k.v[x] = m.b; delete k.move[x]; }
+    }
+    draw(); k.on = busy; if (busy) requestAnimationFrame(step);
+  };
+  if (!k.on) { k.on = true; step(); }
+}
+aim(bar, l, r, how) {
+  if (how === 'live') return this.glide(bar, { l, r }, { l: 0, r: 0 });
+  if (how === 'chase') return this.glide(bar, { l, r }, { l: 100, r: 100 });
+  const left = bar.classList.contains('left'); this.glide(bar, { l, r }, left ? { l: 170, r: 240 } : { l: 240, r: 170 });
+}
+// Lifted, the pill turns to clear glass; it sets back down just before it arrives
+lift(bar, ms) {
+  clearTimeout(bar.down); bar.classList.add('lift'); this.glide(bar, { g: 6 }, { g: 180 });
+  if (ms) bar.down = setTimeout(() => { bar.classList.remove('lift'); this.glide(bar, { g: 0 }, { g: 200 }); }, ms);
+}
+// Between two tabs the highlight is a little wider than at rest, so it stretches with the finger
+place(root, p) {
+  if (window.edgeBar) window.edgeBar.hide();
+  const n = +root.dataset.n, f = p - Math.floor(p), wide = p < 0 || p > n - 1 ? 0 : 0.3 * f * (1 - f), q = Math.max(0, Math.min(n - 1, p));
+  const bar = root.querySelector('.bar'); this.aim(bar, q - wide, q + wide, bar.classList.contains('chase') ? 'chase' : bar.classList.contains('drag') ? 'live' : '');
+  root.querySelector('.pager').style.transform = 'translateX(' + -100 * p + '%)';
+}
+go(e, tab) {
+  const root = e.currentTarget.closest('.tabs'), now = this.state.seg, from = this.g && this.g.on ? this.g.p : now;
+  const bar = root.querySelector('.bar');
+  [root, bar].forEach((x) => { x.classList.remove('drag', 'chase'); x.classList.toggle('left', tab < from); });
+  this.lift(bar, tab === from ? 60 : 190);
+  this.place(root, tab);
+  // Let the slide start before the rest of the screen updates
+  if (tab !== now) requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ seg: tab, q: '' })));
+}
+down(e) {
+  this.swiped = false; this.g = null;
+  if (!e.isPrimary || e.button || e.target.closest('[style*="overflow-x: auto"]')) return;
+  const root = e.currentTarget, seg = root.querySelector('.bar').getBoundingClientRect();
+  this.g = { x: e.clientX, y: e.clientY, t: e.timeStamp, lx: e.clientX, v: 0, bar: !!e.target.closest('.bar'), seg, n: +root.dataset.n, w: root.getBoundingClientRect().width, from: this.state.seg, p: this.state.seg, off: 0, on: false };
+  if (this.g.bar) this.lift(root.querySelector('.bar'));
+}
+move(e) {
+  const g = this.g; if (!g || !e.isPrimary) return;
+  const root = e.currentTarget, dx = e.clientX - g.x, dy = e.clientY - g.y, last = g.n - 1, at = (e.clientX - g.seg.left) / g.seg.width * g.n - 0.5;
+  if (!g.on) {
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+    if (!g.bar && Math.abs(dy) > Math.abs(dx)) { this.g = null; return; }
+    if (Math.abs(dx) < 6) return;
+    g.on = true; this.swiped = true; root.setPointerCapture(e.pointerId); root.classList.add('drag'); const bar = root.querySelector('.bar'); bar.classList.add('drag'); this.lift(bar);
+    // Started on the highlight: carry it. Started on another tab: it runs to the finger
+    g.off = g.from - (at - dx / g.seg.width * g.n);
+    if (Math.abs(g.off) > 0.5) { g.off = 0; if (g.bar) { root.classList.add('chase'); bar.classList.add('chase'); } }
+  }
+  const dt = e.timeStamp - g.t; if (dt > 0) { g.v = 0.6 * (e.clientX - g.lx) / dt + 0.4 * g.v; g.lx = e.clientX; g.t = e.timeStamp; }
+  if (g.bar) g.p = Math.max(0, Math.min(last, at + g.off));
+  else { const p = g.from - dx / g.w; g.p = p < 0 ? p * 0.3 : p > last ? last + (p - last) * 0.3 : p; }
+  this.place(root, g.p);
+}
+up(e) {
+  const g = this.g; if (!g || !g.on) { if (g && g.bar) this.lift(e.currentTarget.querySelector('.bar'), 120); this.g = null; return; }
+  const still = e.type === 'pointercancel' || e.timeStamp - g.t > 80; let to = Math.round(g.p);
+  if (!g.bar) { if (!still && Math.abs(g.v) > 0.3) to = g.v < 0 ? Math.floor(g.p) + 1 : Math.ceil(g.p) - 1; to = Math.max(g.from - 1, Math.min(g.from + 1, to)); }
+  this.go(e, Math.max(0, Math.min(g.n - 1, to))); this.g = null;
+}
+// Bottom bar: tap a tab, or slide along it and let go
+goMain(bar, to) {
+  const now = this.state.main, from = this.m && this.m.on ? this.m.p : now; this.m = null;
+  bar.classList.remove('drag', 'chase'); bar.classList.toggle('left', to < from); this.aim(bar, to, to); this.lift(bar, to === from ? 60 : 190);
+  if (to !== now) requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ main: to, menu: false })));
+}
+nDown(e) { if (!e.isPrimary || e.button) return; const b = e.currentTarget; this.m = { x: e.clientX, box: b.getBoundingClientRect(), from: this.state.main, p: this.state.main, off: 0, on: false }; this.lift(b); }
+nMove(e) {
+  const m = this.m, b = e.currentTarget; if (!m || !e.isPrimary) return;
+  const at = (x) => (x - m.box.left) / m.box.width * 4 - 0.5;
+  if (!m.on) {
+    if (Math.abs(e.clientX - m.x) < 6) return;
+    m.on = true; b.setPointerCapture(e.pointerId); b.classList.add('drag'); m.off = m.from - at(m.x); if (Math.abs(m.off) > 0.5) { m.off = 0; b.classList.add('chase'); }
+  }
+  m.p = Math.max(0, Math.min(3, at(e.clientX) + m.off)); const f = m.p % 1, w = 0.3 * f * (1 - f); this.aim(b, m.p - w, m.p + w, b.classList.contains('chase') ? 'chase' : 'live');
+}
+nUp(e) { const m = this.m, b = e.currentTarget; if (!m) return; if (!m.on) { this.lift(b, 120); this.m = null; return; } this.slid = e.timeStamp; this.goMain(b, Math.round(m.p)); }
+renderVals() {
+  const t = this.state.seg;
+  return { me: clientVals(), ...this.screen(), tab: t, cur0: t === 0, cur1: t === 1, cur2: t === 2, tab0: (e) => this.go(e, 0), tab1: (e) => this.go(e, 1), tab2: (e) => this.go(e, 2),
+    down: (e) => this.down(e), move: (e) => this.move(e), up: (e) => this.up(e),
+    scrolled: (e) => { if (e.target.classList.contains('pane')) e.target.classList.toggle('under', e.target.scrollTop > 2); },
+    // A swipe that ends on a button must not press it
+    tapGuard: (e) => { if (this.swiped && e.detail) { e.stopPropagation(); e.preventDefault(); } this.swiped = false; }, ...(this.state.main === undefined ? {} : this.mainVals()), ...(this.shell ? this.shell() : {}) };
+}
+mainVals() {
+  const m = this.state.main, v = { main: m, acct: (e) => this.goMain(e.currentTarget.closest('.mainwrap').querySelector('nav[aria-label="Main"]'), 3), nDown: (e) => this.nDown(e), nMove: (e) => this.nMove(e), nUp: (e) => this.nUp(e) };
+  [0, 1, 2, 3].forEach((k) => { v['here' + k] = m === k; v['main' + k] = (e) => { if (!(this.slid && e.timeStamp - this.slid < 350)) this.goMain(e.currentTarget.parentElement, k); }; });
+  return v;
+}
+screen() {
+  const seg = (all) => all.map((label, i) => ({ label, on: this.state.seg === i, bg: this.state.seg === i ? 'rgba(255,255,255,0.26)' : 'transparent', pick: () => this.setState({ seg: i, q: '' }) }));
+  const s = this.state, q = s.q.trim().toLowerCase(), search = (e) => this.setState({ q: e.target.value });
+  const G = 'General Fitness', S = 'Stability', M = 'Muscle Gain', X = 'Max Strength', L = 'Lifestyle', I = 'Interval Training';
+  const steps = (...a) => a.map(([goal, n], i) => ['Progression ' + (i + 1), goal, n]);
+  const groups = [['No-Equipment Balance',[['',S,3]]],['No-Equipment Strength',[['',G,3]]],['Starter Strength',steps([S,2],[S,2],[M,2])],['Starter Full Body',steps([S,2],[S,2],[S,2])],['Starter Fat Loss',steps([G,1],[G,1],[G,1])],['Everyday Health',steps([G,2],[G,2],[G,2])],
+    ['Busy Life Reset',[['For Travelers',L,2],['For Desk Jobs',L,2],['For Commuters',L,2]]],['Legs at Home',[['',G,2]]],['Builder Strength',steps([M,4],[M,2],[M,2])],['Builder Full Body',steps([I,2],[S,2],[S,2])],['Builder Fat Loss',steps([G,2],[G,2],[G,2])],
+    ['Peak Strength',steps([X,4],[X,2],[X,2])],['Peak Full Body',steps([S,2],[S,2],[S,2])],['Peak Fat Loss',steps([M,2],[M,2],[M,2])],['Holiday Session',[['',G,1]]],['Morning Starter',[['','Wakeup',7]]]];
+  const count = (n) => n + (n === 1 ? ' workout' : ' workouts');
+  const show = (name, k) => this.setState({ sel: { name, sub: k[1] + ', ' + count(k[2]), n: k[2] }, inner: null, fix: false });
+  const rows = groups.map(([name, kids]) => [name, kids.filter((k) => (!s.goals.length || s.goals.includes(k[1])) && (name + ' ' + k[0] + ' ' + k[1]).toLowerCase().includes(q)), kids[0][0] === '']).filter((g) => g[1].length)
+    .map(([name, kids, solo], i) => { const open = !solo && s.open === name;
+      const h = 5 + groups.findIndex((g) => g[0] === name); return { name, pos: (h % 5) * 25 + '% ' + Math.floor(h / 5) * 25 + '%', open, turn: open ? 'rotate(90deg)' : 'none', line: i ? '1px solid #38383A' : '0', sub: solo ? kids[0][1] + ', ' + count(kids[0][2]) : kids.length + (kids.length === 1 ? ' program' : ' programs'),
+        kids: kids.map((k) => ({ name: k[0], sub: k[1] + ', ' + count(k[2]), pick: () => show(name + ': ' + k[0], k) })), pick: () => solo ? show(name, kids[0]) : this.setState({ open: open ? null : name }) }; });
+  const lib = s.seg === 0;
+  const adding = !this.props.browse;
+  return { adding, browse: !adding, heading: adding ? 'Choose Program' : 'Programs', backLabel: adding ? 'Back to schedule' : 'Back to libraries', preview: !!s.sel, cur: s.sel ? { ...s.sel, hero: 'hero h' + (5 + groups.findIndex((g) => g[0] === s.sel.name.split(':')[0])) } : {}, close: (e) => this.leave(e, () => this.setState({ sel: null })), inside: !!s.inner, day: s.inner || {}, closeDay: (e) => this.leave(e, () => this.setState({ inner: null })), secs, fix: s.fix, flipFix: () => this.setState({ fix: !s.fix }), fixBg: s.fix ? '#30D158' : '#39393D', fixSide: s.fix ? '21px' : '0px',
+    plan: s.sel ? (LEVELS[s.sel.name] || Array.from({ length: s.sel.n }, (_, i) => ['Workout ' + (i + 1), 'Tap to preview'])).map(([name, sub], i) => ({ name, sub, line: i ? '1px solid #38383A' : '0', pick: () => this.setState({ inner: { name, sub: sub === 'Tap to preview' ? s.sel.name : sub } }) })) : [],
+    q: s.q, search, rows, lib, mine: !lib, yes: true, some: rows.length > 0, none: !rows.length, segs: seg(['Programs','My Programs']), chips: ['All',S,M,X,'Power','Beginners',G,L,I].map((label) => { const all = label === 'All', on = all ? !s.goals.length : s.goals.includes(label);
+      return { label, on, fg: on ? '#101A00' : '#FFFFFF', bg: on ? '#A6FF00' : '#1C1C1E', pick: () => this.setState((p) => ({ goals: all ? [] : p.goals.includes(label) ? p.goals.filter((x) => x !== label) : p.goals.concat(label) })) }; }) };
+}
+}
+</script>
+</body>
+</html>
