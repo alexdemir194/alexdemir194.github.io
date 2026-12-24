@@ -7,10 +7,15 @@
 <meta name="claude:search" content="Personal trainer app for a phone. Add clients, set their goals, schedule workouts on a calendar, and browse exercise, workout and program libraries. Dark, Apple-style glass design with green accents.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trainer">
-<style>:root{--h:100dvh;--top:max(20px,calc(env(safe-area-inset-top) + 8px));color-scheme:dark}html,body{margin:0;background:#000;height:100%;overflow:hidden;overscroll-behavior:none}
-@media(min-width:600px){:root{--h:min(100dvh,900px)}body{display:grid;place-items:center;background:#0b0b0c}.app{width:430px !important;border-radius:44px}}
+<style>:root{--h:100dvh;--top:max(20px,calc(env(safe-area-inset-top) + 8px));color-scheme:dark}html,body{margin:0;background:#000;height:var(--h);overflow:hidden;overscroll-behavior:none}
+@media(min-width:600px){:root{--h:min(100dvh,900px)}html,body{height:100%}body{display:grid;place-items:center;background:#0b0b0c}.app{width:430px !important;border-radius:44px}}
 #soon{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);padding:12px 20px;border-radius:24px;background:rgba(60,60,64,.94);color:#fff;font:600 15px/20px -apple-system,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;white-space:nowrap}#soon.on{opacity:1;transform:translate(-50%,0)}</style>
 <script>
+// Opened from the Home Screen, iPhone leaves the status bar out of the height it reports, so every page would stop short of the bottom
+const fullHeight = () => document.documentElement.style.setProperty('--h', navigator.standalone && innerWidth === screen.width && innerWidth < 600 ? Math.max(innerHeight, screen.height) + 'px' : '');
+fullHeight(); addEventListener('resize', fullHeight);
+// The taller page can be nudged up while typing; put it back once the keyboard is gone
+addEventListener('focusout', () => setTimeout(() => { if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) scrollTo(0, 0); }, 100));
 // The one list of clients. Kept on this phone at once, and in the person's private space on the page so it follows them to other devices
 const CLIENT = { country: 'United States', phone: '', feet: '', inches: '', birthday: '', sex: '', photo: '', goal: '', removed: false, goals: true, ready: true, food: false, size: true, perf: true, notes: [], milestones: [], activity: '', goalDay: '', sizes: [], pics: {}, tests: [], ohsa: [] };
 const isoDay = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
