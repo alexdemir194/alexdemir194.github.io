@@ -63,7 +63,9 @@ function label(t) { if (window.edgeSaved !== t) { window.edgeSaved = t; document
 let noteT; function note(t) { const n = document.getElementById('soon'); if (!n) return; n.textContent = t; n.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => n.classList.remove('on'), 1800); }
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-soon]')) note('Coming soon'); });
 addEventListener('load', async () => {
-  if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (navigator.serviceWorker) { const had = navigator.serviceWorker.controller, t = Date.now(); let used = false; addEventListener('pointerdown', () => { used = true; }, { once: true });
+    // A new version is shown right away if nothing has been touched yet, otherwise the next time the app opens
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !used && Date.now() - t < 15000) location.reload(); }); navigator.serviceWorker.register('sw.js').catch(() => {}); }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   try {
     const c = window.claude; if (!c || !c.use) return;
@@ -98,7 +100,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #A6FF00;outline-offset:2p
 .tabs.drag{-webkit-user-select:none;user-select:none}.tabs.drag>.pager{transition:none}
 .card{background:#2C2C2E center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);transition:transform .15s ease-out}.card:active{transform:scale(.975)}
 .c0{background-image:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.3) 60%,rgba(0,0,0,.12)),url(photos/lib0.jpg)}.c1{background-image:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.3) 60%,rgba(0,0,0,.12)),url(photos/lib1.jpg)}.c2{background-image:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.3) 60%,rgba(0,0,0,.12)),url(photos/lib2.jpg)}.c3{background-image:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.3) 60%,rgba(0,0,0,.12)),url(photos/lib3.jpg)}
-.app{touch-action:pan-y}.layer{visibility:hidden;content-visibility:hidden;transform:translateX(100%)}.layer .enter{animation:none}.base,.layer{will-change:transform}
+.app{touch-action:pan-y}.layer{visibility:hidden;content-visibility:hidden;transform:translateX(100%)}.layer .enter{animation:none}
 .blur{-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
 .glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.09),0 4px 16px rgba(0,0,0,.35) !important}
 .tint{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(50,85,0,.3),0 3px 14px rgba(186,255,79,.14) !important}
@@ -120,7 +122,7 @@ button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,
 </style>
 </helmet>
 <div class="app" onPointerDownCapture="{{sDown}}" onPointerMoveCapture="{{sMove}}" onPointerUpCapture="{{sUp}}" onPointerCancelCapture="{{sUp}}" onClickCapture="{{sGuard}}" onClick="{{sLink}}" style="position: relative; width: 100%; height: var(--h); overflow: hidden; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 22px">
-<div class="base" style="position: absolute; inset: 0">
+<div class="base" data-screen="Home" style="position: absolute; inset: 0">
 <div class="mainwrap" data-main="{{main}}">
 <div class="tabs" data-tab="{{tab}}" data-n="3" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" onClickCapture="{{tapGuard}}" onScrollCapture="{{scrolled}}" style="height: var(--h); box-sizing: border-box; padding: var(--top) 16px 0; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 0 0 4px; flex-shrink: 0">
@@ -170,6 +172,7 @@ button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 const edgeScroll = () => {
   if (window.edgeBar) return;
+  document.addEventListener('touchstart', () => {}, { passive: true });
   const ios = CSS.supports('-webkit-touch-callout', 'none'), AREA = '[style*="overflow-y: auto"]', bars = new WeakMap(); let live = null;
   document.documentElement.classList.toggle('ios', ios);
   const hide = () => { if (live) { clearTimeout(live.timer); live.classList.remove('show'); live = null; } };
@@ -179,11 +182,11 @@ const edgeScroll = () => {
     const host = el.closest('.push,.rise,.base,.app,.layer'); if (!host) return;
     let bar = bars.get(el);
     if (!bar || bar.parentNode !== host) { bar = document.createElement('div'); bar.className = 'thumb'; bar.setAttribute('aria-hidden', 'true'); host.appendChild(bar); bars.set(el, bar); }
-    const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), k = b.width / host.offsetWidth || 1, st = el.scrollTop;
-    const o = over || (st < 0 ? st : st > max ? st - max : 0), pad = parseFloat(getComputedStyle(el).paddingBottom), head = el.classList.contains('pane') ? 18 : 4;
-    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.max(8, full - Math.abs(o));
+    if (live !== bar || !bar.box) { const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(); bar.box = { top: (a.top - b.top) / (b.width / host.offsetWidth || 1), pad: parseFloat(getComputedStyle(el).paddingBottom), head: el.classList.contains('pane') ? 18 : 4 }; }
+    const { top, pad, head } = bar.box, st = el.scrollTop, o = over || (st < 0 ? st : st > max ? st - max : 0);
+    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.round(Math.max(8, full - Math.abs(o)));
     const at = o > 0 ? track - len : o < 0 ? 0 : (track - full) * st / max;
-    bar.style.height = len + 'px'; bar.style.transform = 'translateY(' + ((a.top - b.top) / k + head + at) + 'px)';
+    if (bar.len !== len) { bar.len = len; bar.style.height = len + 'px'; } bar.style.transform = 'translateY(' + (top + head + at) + 'px)';
     if (live !== bar) { hide(); live = bar; }
     bar.classList.add('show'); clearTimeout(bar.timer); bar.timer = setTimeout(hide, 1000);
   };
@@ -316,21 +319,30 @@ const holdCaret = (k, el, v) => { if (k !== 'phone' || el.selectionStart === nul
 const tidy = (k, v, country) => k === 'phone' ? phoneText(v, country) : k === 'feet' ? digits(v) : k === 'inches' ? (+digits(v) > 11 ? '11' : digits(v)) : v;
 class Component extends DCLogic {
 // iPhone Safari only shows pressed buttons once something listens for touches
-componentDidMount() { document.addEventListener('touchstart', () => {}, { passive: true }); edgeScroll(); document.addEventListener('edge-client', () => this.setState({ told: Date.now() })); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) setTimeout(() => this.setState({ warm: true }), 250); }
+componentDidMount() { edgeScroll(); 
+  // A screen that is out of sight redraws once things are quiet, or right before it is shown ('edge-wake')
+  const el = () => document.querySelector('[data-screen="Home"]'), away = (x) => x && x.style.visibility !== 'visible' && (x.style.visibility === 'hidden' || x.classList.contains('layer'));
+  const tell = () => { clearTimeout(this.lag); this.lag = 0; this.setState({ told: Date.now() }); };
+  this.hear = () => { if (!away(el())) return tell(); clearTimeout(this.lag); this.lag = setTimeout(tell, 700 + 0); };
+  this.wake = (e) => { if (this.lag && e.detail === 'Home') tell(); };
+  document.addEventListener('edge-client', this.hear); document.addEventListener('edge-wake', this.wake); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) this.grow(); }
+componentWillUnmount() { clearTimeout(this.lag); document.removeEventListener('edge-client', this.hear); document.removeEventListener('edge-wake', this.wake); if (this.unmounted) this.unmounted(); }
 leave(e, go) {
   const p = e.currentTarget.closest('.dim,.push,.rise');
   if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
   if (p.classList.contains('out')) return;
   p.classList.add('out'); setTimeout(go, 230);
 }
-state = { gone: null, warm: false, main: 0, seg: 'Clients', q: '', filter: 'All', menu: false };
+state = { gone: null, warm: 0, main: 0, seg: 'Clients', q: '', filter: 'All', menu: false };
 shell() {
   const s = this.state, v = { yes: true };
-  ['Scheduled','Activity','Supersets','DashSettings','Calculators','EditProfile','AddClient','Exercises','Workouts','Programs','Notes','Goals','Measurements','Performance','Squat','Nutrition'].forEach((n) => { v['up' + n] = s.warm && s.gone !== n; });
+  ['Scheduled','Activity','Supersets','DashSettings','Calculators','EditProfile','AddClient','Exercises','Workouts','Programs','Notes','Goals','Measurements','Performance','Squat','Nutrition'].forEach((n, i) => { v['up' + n] = i < s.warm && s.gone !== n; });
   return { ...v, sDown: (e) => this.sDown(e), sMove: (e) => this.sMove(e), sUp: (e) => this.sUp(e),
     sGuard: (e) => { if (this.back0 && e.detail) { e.stopPropagation(); e.preventDefault(); } this.back0 = false; },
     sLink: (e) => { const a = e.target.closest('a[href$=".dc.html"]'); if (a) { e.preventDefault(); this.route(e.currentTarget, a.getAttribute('href').replace('.dc.html', '')); } } };
 }
+// One screen at a time, so the first taps are not held up
+grow() { setTimeout(() => { if (this.state.warm < 16) { this.setState((p) => ({ warm: p.warm + 1 })); this.grow(); } }, this.state.warm ? 60 : 250); }
 layer(app, i) { const n = this.stack[i]; return i < 0 ? app.querySelector('.base') : app.querySelector('.layer[data-screen="' + n + '"]'); }
 route(app, name) {
   this.stack = this.stack || []; const client = /^(Schedule|John|Profile|Dashboard)/.test(name);
@@ -343,20 +355,21 @@ route(app, name) {
 pose(up, low, t, ms) {
   [[up, 'translateX(' + 100 * t + '%)', 1], [low, 'translateX(' + -26 * (1 - t) + '%)', 0.45 + 0.55 * t]].forEach(([el, x, o]) => {
     el.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.3,.75,.2,1), opacity ' + ms + 'ms linear' : 'none';
-    el.style.visibility = 'visible'; el.style.contentVisibility = 'visible'; el.style.transform = x; el.style.opacity = o;
+    if (el.style.visibility !== 'visible') document.dispatchEvent(new CustomEvent('edge-wake', { detail: el.dataset.screen }));
+    el.style.willChange = 'transform, opacity'; el.style.visibility = 'visible'; el.style.contentVisibility = 'visible'; el.style.transform = x; el.style.opacity = o;
   });
 }
 settle() { if (this.done) { clearTimeout(this.timer); const d = this.done; this.done = null; d(); } }
 after(ms, fn) { this.done = fn; this.timer = setTimeout(() => this.settle(), ms); }
 rest(app) {
   const top = this.stack.length - 1;
-  app.querySelectorAll('.base,.layer').forEach((el) => { const on = el === this.layer(app, top); el.inert = !on; if (!on) { el.style.visibility = 'hidden'; el.style.contentVisibility = 'hidden'; } });
+  app.querySelectorAll('.base,.layer').forEach((el) => { const on = el === this.layer(app, top); if (el.inert === on) el.inert = !on; el.style.willChange = ''; if (!on) { el.style.visibility = 'hidden'; el.style.contentVisibility = 'hidden'; } });
 }
 calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 320; }
 push(app, name, tries) {
   this.settle();
   const el = app.querySelector('.layer[data-screen="' + name + '"]');
-  if (!el || !el.querySelector('h1')) { if (!this.state.warm) this.setState({ warm: true }); if ((tries || 0) < 60) setTimeout(() => this.push(app, name, (tries || 0) + 1), 50); return; }
+  if (!el || !el.querySelector('h1')) { if (this.state.warm < 99) this.setState({ warm: 99 }); if ((tries || 0) < 60) setTimeout(() => this.push(app, name, (tries || 0) + 1), 50); return; }
   if (this.stack.includes(name)) return;
   const low = this.layer(app, this.stack.length - 1); this.stack.push(name); el.style.zIndex = this.stack.length;
   this.pose(el, low, 1, 0); el.getBoundingClientRect(); this.pose(el, low, 0, this.calm());
@@ -404,7 +417,7 @@ sUp(e) {
   if (b.low) return this.pop(app, this.stack.length - 1);
   this.slide(b, 1, 220); this.after(230, () => { b.up.style.animation = ''; const x = b.up.querySelector('[aria-label="Back"]'); if (x) x.click(); });
 }
-sync() { document.querySelectorAll('.pager').forEach((p) => [...p.children].forEach((c, i) => { c.inert = String(i) !== p.parentElement.dataset.tab; })); }
+sync() { document.querySelectorAll('.pager').forEach((p) => [...p.children].forEach((c, i) => { const off = String(i) !== p.parentElement.dataset.tab; if (c.inert !== off) c.inert = off; })); }
 componentDidUpdate() { this.sync(); }
 // The glass is drawn by hand each frame: l and r are its two edges in tabs, g is how far it has lifted in px
 glide(bar, to, ms) {

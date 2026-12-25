@@ -115,6 +115,7 @@ const show = (list) => list.map((x) => ({ ...x, addLabel: 'Add to ' + x.name, it
 const LEVELS = { 'No-Equipment Balance': [['No-Equipment Level 1','18 exercises, 28 min'],['No-Equipment Level 2','18 exercises, 34 min'],['No-Equipment Level 3','17 exercises, 28 min']] };
 const edgeScroll = () => {
   if (window.edgeBar) return;
+  document.addEventListener('touchstart', () => {}, { passive: true });
   const ios = CSS.supports('-webkit-touch-callout', 'none'), AREA = '[style*="overflow-y: auto"]', bars = new WeakMap(); let live = null;
   document.documentElement.classList.toggle('ios', ios);
   const hide = () => { if (live) { clearTimeout(live.timer); live.classList.remove('show'); live = null; } };
@@ -124,11 +125,11 @@ const edgeScroll = () => {
     const host = el.closest('.push,.rise,.base,.app,.layer'); if (!host) return;
     let bar = bars.get(el);
     if (!bar || bar.parentNode !== host) { bar = document.createElement('div'); bar.className = 'thumb'; bar.setAttribute('aria-hidden', 'true'); host.appendChild(bar); bars.set(el, bar); }
-    const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), k = b.width / host.offsetWidth || 1, st = el.scrollTop;
-    const o = over || (st < 0 ? st : st > max ? st - max : 0), pad = parseFloat(getComputedStyle(el).paddingBottom), head = el.classList.contains('pane') ? 18 : 4;
-    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.max(8, full - Math.abs(o));
+    if (live !== bar || !bar.box) { const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(); bar.box = { top: (a.top - b.top) / (b.width / host.offsetWidth || 1), pad: parseFloat(getComputedStyle(el).paddingBottom), head: el.classList.contains('pane') ? 18 : 4 }; }
+    const { top, pad, head } = bar.box, st = el.scrollTop, o = over || (st < 0 ? st : st > max ? st - max : 0);
+    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.round(Math.max(8, full - Math.abs(o)));
     const at = o > 0 ? track - len : o < 0 ? 0 : (track - full) * st / max;
-    bar.style.height = len + 'px'; bar.style.transform = 'translateY(' + ((a.top - b.top) / k + head + at) + 'px)';
+    if (bar.len !== len) { bar.len = len; bar.style.height = len + 'px'; } bar.style.transform = 'translateY(' + (top + head + at) + 'px)';
     if (live !== bar) { hide(); live = bar; }
     bar.classList.add('show'); clearTimeout(bar.timer); bar.timer = setTimeout(hide, 1000);
   };
@@ -261,7 +262,14 @@ const holdCaret = (k, el, v) => { if (k !== 'phone' || el.selectionStart === nul
 const tidy = (k, v, country) => k === 'phone' ? phoneText(v, country) : k === 'feet' ? digits(v) : k === 'inches' ? (+digits(v) > 11 ? '11' : digits(v)) : v;
 class Component extends DCLogic {
 // iPhone Safari only shows pressed buttons once something listens for touches
-componentDidMount() { document.addEventListener('touchstart', () => {}, { passive: true }); edgeScroll(); document.addEventListener('edge-client', () => this.setState({ told: Date.now() })); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) setTimeout(() => this.setState({ warm: true }), 250); }
+componentDidMount() { edgeScroll(); 
+  // A screen that is out of sight redraws once things are quiet, or right before it is shown ('edge-wake')
+  const el = () => document.querySelector('[data-screen="Programs"]'), away = (x) => x && x.style.visibility !== 'visible' && (x.style.visibility === 'hidden' || x.classList.contains('layer'));
+  const tell = () => { clearTimeout(this.lag); this.lag = 0; this.setState({ told: Date.now() }); };
+  this.hear = () => { if (!away(el())) return tell(); clearTimeout(this.lag); this.lag = setTimeout(tell, 700 + 400); };
+  this.wake = (e) => { if (this.lag && e.detail === 'Programs') tell(); };
+  document.addEventListener('edge-client', this.hear); document.addEventListener('edge-wake', this.wake); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) this.grow(); }
+componentWillUnmount() { clearTimeout(this.lag); document.removeEventListener('edge-client', this.hear); document.removeEventListener('edge-wake', this.wake); if (this.unmounted) this.unmounted(); }
 leave(e, go) {
   const p = e.currentTarget.closest('.dim,.push,.rise');
   if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
@@ -269,7 +277,7 @@ leave(e, go) {
   p.classList.add('out'); setTimeout(go, 230);
 }
 state = { q: '', seg: 0, goals: [], sel: null, inner: null, picks: [], fixing: false, open: 'Starter Strength' };
-sync() { document.querySelectorAll('.pager').forEach((p) => [...p.children].forEach((c, i) => { c.inert = String(i) !== p.parentElement.dataset.tab; })); }
+sync() { document.querySelectorAll('.pager').forEach((p) => [...p.children].forEach((c, i) => { const off = String(i) !== p.parentElement.dataset.tab; if (c.inert !== off) c.inert = off; })); }
 componentDidUpdate() { this.sync(); }
 // The glass is drawn by hand each frame: l and r are its two edges in tabs, g is how far it has lifted in px
 glide(bar, to, ms) {

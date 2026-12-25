@@ -126,7 +126,7 @@ button:active,a:active{opacity:.55}.glass:active:is(a,button),.tint:active:is(a,
 </section></sc-if>
 <sc-if value="{{counting}}" hint-placeholder-val="{{false}}"><section aria-label="Exercise" class="push" style="position: absolute; inset: 0; background: radial-gradient(440px 300px at 72% -50px, #202C0C, rgba(0,0,0,0)), #000000; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden">
 <div class="{{ex.swap}}" style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column">
-<div style="position: relative; height: 296px; flex-shrink: 0; overflow: hidden; background: #1C1C1E; display: flex; align-items: flex-end; justify-content: center"><sc-if value="{{ex.pos}}" hint-placeholder-val="{{true}}"><span class="{{ex.cls}}" aria-hidden="true" style="position: absolute; inset: -30px; background-position: {{ex.pos}}; filter: blur(26px) brightness(0.6)"></span><span class="{{ex.cls}}" aria-hidden="true" style="position: relative; width: 196px; height: 196px; margin-bottom: 20px; border-radius: 26px; background-position: {{ex.pos}}; box-shadow: 0 10px 36px rgba(0,0,0,0.5)"></span></sc-if><sc-if value="{{ex.bare}}" hint-placeholder-val="{{false}}"><span style="position: relative; height: 196px; margin-bottom: 20px; display: flex; align-items: center; color: #A6FF00"><svg width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M7 6v12M17 6v12M3.500 9v6M20.500 9v6M7 12h10"></path></svg></span></sc-if></div>
+<div style="position: relative; height: 296px; flex-shrink: 0; overflow: hidden; background: #1C1C1E; display: flex; align-items: flex-end; justify-content: center"><sc-if value="{{ex.pos}}" hint-placeholder-val="{{true}}"><span class="{{ex.cls}}" aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 114px; height: 90px; margin: -45px 0 0 -57px; background-position: {{ex.pos}}; filter: blur(6px) brightness(0.6); transform: scale(4.2)"></span><span class="{{ex.cls}}" aria-hidden="true" style="position: relative; width: 196px; height: 196px; margin-bottom: 20px; border-radius: 26px; background-position: {{ex.pos}}; box-shadow: 0 10px 36px rgba(0,0,0,0.5)"></span></sc-if><sc-if value="{{ex.bare}}" hint-placeholder-val="{{false}}"><span style="position: relative; height: 196px; margin-bottom: 20px; display: flex; align-items: center; color: #A6FF00"><svg width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M7 6v12M17 6v12M3.500 9v6M20.500 9v6M7 12h10"></path></svg></span></sc-if></div>
 <div role="img" aria-label="{{ex.barSaid}}" style="display: flex; gap: 4px; padding: 12px 16px 0; flex-shrink: 0"><sc-for list="{{ex.bar}}" as="g" hint-placeholder-count="3"><span style="flex: 1; min-width: 0; height: 6px; border-radius: 3px; background: {{g}}; transition: background 0.2s"></span></sc-for></div>
 <div style="flex: 1; padding: 20px 20px 24px; display: flex; flex-direction: column; align-items: center; text-align: center">
 <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">{{ex.name}}</h1>
@@ -198,6 +198,7 @@ const editOf = (how) => {
 };
 const edgeScroll = () => {
   if (window.edgeBar) return;
+  document.addEventListener('touchstart', () => {}, { passive: true });
   const ios = CSS.supports('-webkit-touch-callout', 'none'), AREA = '[style*="overflow-y: auto"]', bars = new WeakMap(); let live = null;
   document.documentElement.classList.toggle('ios', ios);
   const hide = () => { if (live) { clearTimeout(live.timer); live.classList.remove('show'); live = null; } };
@@ -207,11 +208,11 @@ const edgeScroll = () => {
     const host = el.closest('.push,.rise,.base,.app,.layer'); if (!host) return;
     let bar = bars.get(el);
     if (!bar || bar.parentNode !== host) { bar = document.createElement('div'); bar.className = 'thumb'; bar.setAttribute('aria-hidden', 'true'); host.appendChild(bar); bars.set(el, bar); }
-    const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(), k = b.width / host.offsetWidth || 1, st = el.scrollTop;
-    const o = over || (st < 0 ? st : st > max ? st - max : 0), pad = parseFloat(getComputedStyle(el).paddingBottom), head = el.classList.contains('pane') ? 18 : 4;
-    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.max(8, full - Math.abs(o));
+    if (live !== bar || !bar.box) { const a = el.getBoundingClientRect(), b = host.getBoundingClientRect(); bar.box = { top: (a.top - b.top) / (b.width / host.offsetWidth || 1), pad: parseFloat(getComputedStyle(el).paddingBottom), head: el.classList.contains('pane') ? 18 : 4 }; }
+    const { top, pad, head } = bar.box, st = el.scrollTop, o = over || (st < 0 ? st : st > max ? st - max : 0);
+    const track = el.clientHeight - head - (pad > 90 ? 90 : 26), full = Math.max(36, track * el.clientHeight / el.scrollHeight), len = Math.round(Math.max(8, full - Math.abs(o)));
     const at = o > 0 ? track - len : o < 0 ? 0 : (track - full) * st / max;
-    bar.style.height = len + 'px'; bar.style.transform = 'translateY(' + ((a.top - b.top) / k + head + at) + 'px)';
+    if (bar.len !== len) { bar.len = len; bar.style.height = len + 'px'; } bar.style.transform = 'translateY(' + (top + head + at) + 'px)';
     if (live !== bar) { hide(); live = bar; }
     bar.classList.add('show'); clearTimeout(bar.timer); bar.timer = setTimeout(hide, 1000);
   };
@@ -344,7 +345,14 @@ const holdCaret = (k, el, v) => { if (k !== 'phone' || el.selectionStart === nul
 const tidy = (k, v, country) => k === 'phone' ? phoneText(v, country) : k === 'feet' ? digits(v) : k === 'inches' ? (+digits(v) > 11 ? '11' : digits(v)) : v;
 class Component extends DCLogic {
 // iPhone Safari only shows pressed buttons once something listens for touches
-componentDidMount() { document.addEventListener('touchstart', () => {}, { passive: true }); edgeScroll(); document.addEventListener('edge-client', () => this.setState({ told: Date.now() })); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) setTimeout(() => this.setState({ warm: true }), 250); }
+componentDidMount() { edgeScroll(); 
+  // A screen that is out of sight redraws once things are quiet, or right before it is shown ('edge-wake')
+  const el = () => document.querySelector('[data-screen="Scheduled"]'), away = (x) => x && x.style.visibility !== 'visible' && (x.style.visibility === 'hidden' || x.classList.contains('layer'));
+  const tell = () => { clearTimeout(this.lag); this.lag = 0; this.setState({ told: Date.now() }); };
+  this.hear = () => { if (!away(el())) return tell(); clearTimeout(this.lag); this.lag = setTimeout(tell, 700 + 40); };
+  this.wake = (e) => { if (this.lag && e.detail === 'Scheduled') tell(); };
+  document.addEventListener('edge-client', this.hear); document.addEventListener('edge-wake', this.wake); if (this.sync) this.sync(); if (this.mounted) this.mounted(); if (this.shell) this.grow(); }
+componentWillUnmount() { clearTimeout(this.lag); document.removeEventListener('edge-client', this.hear); document.removeEventListener('edge-wake', this.wake); if (this.unmounted) this.unmounted(); }
 leave(e, go) {
   const p = e.currentTarget.closest('.dim,.push,.rise');
   if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
@@ -369,7 +377,7 @@ mounted() {
     this.setState((p) => ({ works: p.works.concat({ ...work, plan, dates: repeat ? [] : [start], edited: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) }), at: p.works.length, draft: plan, view: repeat ? 'plan' : null }));
   });
 }
-sync() { document.querySelectorAll('.pager').forEach((p) => [...p.children].forEach((c, i) => { c.inert = String(i) !== p.parentElement.dataset.tab; })); }
+sync() { document.querySelectorAll('.pager').forEach((p) => [...p.children].forEach((c, i) => { const off = String(i) !== p.parentElement.dataset.tab; if (c.inert !== off) c.inert = off; })); }
 componentDidUpdate() {
   this.sync();
   // A repeat that was never saved has no days yet, so it waits. The list is compared with what was last kept
