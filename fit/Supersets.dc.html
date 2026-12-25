@@ -161,8 +161,8 @@ const tileVals = (c) => {
     flip: () => { ticked.add(m.id); tellApp({ milestones: clientVals().milestones.map((x) => x.id === m.id ? { ...x, done: !x.done } : x), goalDay: dayNow() }); } }));
   return { ...cardVals(c), marks, anyMarks: marks.length > 0, noteSub: n ? n + (n > 1 ? ' notes' : ' note') : 'Add', goalText: c.goal || 'Set a goal', goalOn: updatedOn(c.goalDay) || 'Current goal', sizeSub: w ? w.weight + ' lb' : c.sizes.length ? updatedOn(c.sizes[c.sizes.length - 1].day) : 'Record', foodSub: c.plans[0] ? c.plans[0].kcal.toLocaleString('en-US') + ' cal' : 'Record', testSub: last ? updatedOn(last.day) : 'Record', squatOn: updatedOn(o.day), over: none(o.over), under: none(o.under) };
 };
-const clientVals = () => { const a = edgeApp(), c = { ...CLIENT, first: '', last: '', email: '', ...a.clients[a.at] }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, tel: 'tel:' + phoneText(c.phone || '', c.country).replace(/ /g, ''), mail: 'mailto:' + encodeURIComponent(c.email).replace('%40', '@'), squat: c.ohsa.length > 0, noSquat: !c.ohsa.length, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '', ...tileVals(c) }; };
-const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
+const clientVals = () => { tintAll(); const a = edgeApp(), c = { ...CLIENT, first: '', last: '', email: '', ...a.clients[a.at] }; return { ...c, name: c.first + ' ' + c.last, initials: initialsOf(c), tint: tintOf(c), face: faceOf(c.photo), phone: phoneText(c.phone || '', c.country), photoLabel: c.photo ? 'Change photo' : 'Add photo', noPhone: !c.phone, tel: 'tel:' + phoneText(c.phone || '', c.country).replace(/ /g, ''), mail: 'mailto:' + encodeURIComponent(c.email).replace('%40', '@'), squat: c.ohsa.length > 0, noSquat: !c.ohsa.length, since: c.started ? new Date(c.started + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : '', ...tileVals(c) }; };
+const tellApp = (d, app) => { const a = edgeApp(); window.edgeApp = { ...a, clients: a.clients.map((c, i) => i === a.at ? { ...c, ...d } : c), ...app }; tintAll(); document.dispatchEvent(new CustomEvent('edge-client')); edgeSave(); };
 // A picked photo is cut square and shrunk, so it saves quickly and stays on the phone
 const shrink = (file) => new Promise((ok, no) => {
   const url = URL.createObjectURL(file), img = new Image();
@@ -189,6 +189,12 @@ const pickFace = (e, now, done) => {
   if (!now) return choose();
   sheet('Profile Photo', [['Choose a New Photo', '#FFFFFF', choose], ['Remove Photo', '#FF6961', () => done('')]]);
 };
+// Initials get one of these colours at random, one that nobody else has while there are some left. It is kept with the client so it never changes
+const TINTS = [['#4792ED', '#1C52BE'], ['#7F7CF0', '#4541B8'], ['#B368EC', '#7429B3'], ['#E6598F', '#B21B56'], ['#E46152', '#AF2A21'], ['#D0731F', '#9C4004'], ['#B98A1E', '#7C5400'], ['#2FA25D', '#0F6B37'], ['#239CAB', '#08606E'], ['#A5836A', '#634830']];
+const tintAll = () => { const all = edgeApp().clients; all.forEach((c) => { if (c.tint != null) return;
+  const used = TINTS.map((_, i) => all.filter((x) => !x.removed && x.tint === i).length), least = Math.min(...used), free = used.flatMap((n, i) => n === least ? [i] : []);
+  c.tint = free[([...(c.id || c.first)].reduce((n, x) => Math.imul(n ^ x.charCodeAt(0), 16777619), 7) >>> 12) % free.length]; }); };
+const tintOf = (c) => 'linear-gradient(' + (TINTS[c.tint] || TINTS[0]).join(', ') + ')';
 const faceOf = (p) => p ? 'url(' + p + ')' : 'none';
 const digits = (v) => v.replace(/[^0-9]/g, '');
 // Phone numbers read +code xxx xxx xxxx. The code follows the client's country unless another one is typed with a +
